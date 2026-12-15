@@ -45,6 +45,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .bar{height:8px;border-radius:4px;background:#15123a;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;width:0;background:#7d72ff;transition:width .2s}
 #bands{max-height:420px;overflow:auto}
+.drop{position:relative;border:2px dashed #5a52c0;border-radius:10px;padding:12px;text-align:center;cursor:pointer;transition:.15s}
+.drop b{display:block}.drop span{font-size:12px;opacity:.7}
+.drop.over{border-color:#a69dff;background:#2c2678}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop .thumb{display:none;max-height:90px;max-width:100%;margin:8px auto 0;border-radius:6px}
 </style>
 </head>
 <body>
@@ -54,10 +59,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   <section>
     <h2>1. Ảnh</h2>
     <label>Tranh chính (vuông, người chơi thấy đầu tiên)</label>
-    <input type="file" id="fMain" accept="image/*">
+    <div class="drop" id="dMain"><input type="file" id="fMain" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif,.svg,.tif,.tiff,.jpg,.jpeg,.png,.jfif,.ico"><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chọn · dán ảnh bằng Ctrl/⌘+V</span><img class="thumb" id="tMain" alt=""></div>
     <label>Tranh phụ phía trên (tuỳ chọn)</label>
-    <input type="file" id="fSub" accept="image/*">
-    <div class="hint">Bỏ trống: giữ nguyên phần tranh phụ và các khối phía trên của màn khuôn (độ khó phần đó giống hệt khuôn).</div>
+    <div class="drop" id="dSub"><input type="file" id="fSub" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif,.svg,.tif,.tiff,.jpg,.jpeg,.png,.jfif,.ico"><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chọn</span><img class="thumb" id="tSub" alt=""></div><div class="btns" style="margin-top:6px"><button class="gray" id="clrSub" style="display:none">Bỏ tranh phụ</button></div>
+    <div class="hint">Nhận JPG, PNG, WebP, GIF, BMP, SVG, AVIF; ảnh HEIC của iPhone mở được trên Safari. Bỏ trống tranh phụ: giữ nguyên phần tranh phụ và các khối phía trên của màn khuôn (độ khó phần đó giống hệt khuôn).</div>
     <label>Làm mượt mảng màu: <b id="smV">2</b></label>
     <input type="range" id="smooth" min="0" max="4" value="2">
     <div class="hint">Gom đốm màu vụn vào mảng lớn. Đốm vụn làm màn khó bất thường.</div>
@@ -76,9 +81,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="btns"><button id="btnGen">Tạo màn</button><button class="gray" id="btnReseed" title="Chia khối và lỗ khay theo seed khác">Chia lại</button></div>
   </section>
   <section>
-    <h2>4. Lưu</h2>
-    <div class="row"><div><label>Lưu thành màn số</label><input type="number" id="saveN" min="1" max="9999"></div></div>
-    <div class="btns"><button class="green" id="btnSave" disabled>Lưu vào levels/</button><button class="gray" id="btnDl" disabled>Tải file về</button></div>
+    <h2>4. Lưu / chia sẻ</h2>
+    <div id="localSave" style="display:none"><div class="row"><div><label>Lưu thành màn số</label><input type="number" id="saveN" min="1" max="9999"></div></div>
+    <div class="btns"><button class="green" id="btnSave" disabled>Lưu vào levels/</button></div></div>
+    <div class="btns"><button class="green" id="btnDl" disabled>Tải gói màn (.json)</button><button class="gray" id="btnPack">Mở gói màn…</button><input type="file" id="fPack" accept=".json,application/json" hidden></div>
+    <div id="modeHint" class="hint"></div>
     <div id="saveMsg" class="hint"></div>
   </section>
 </div>
@@ -117,7 +124,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 const $=id=>document.getElementById(id);
 const FAMS=[1,2,3,4,5,6,7,8,11];
 const FAM_NAME={1:'Xanh dương',2:'Xanh lá mạ',3:'Xanh ngọc',4:'Vàng',5:'Tím',6:'Đỏ',7:'Hồng',8:'Nâu đỏ',11:'Cam'};
-let COLORS,decodeMap,PIECES,SH={},LD={},TPL=null,CUR=null;
+let SERVER=false,COLORS,decodeMap,PIECES,SH={},LD={},TPL=null,CUR=null;
 const log=s=>{$('log').textContent=(new Date().toLocaleTimeString()+'  '+s+'\n'+$('log').textContent).slice(0,4000)};
 
 // ---------- lấy hàm/bảng dùng chung từ game ----------
@@ -129,6 +136,10 @@ async function boot(){
   const cols=await (await fetch('../levels/colors.json')).json();cols.forEach(c=>SH[c.color]=c.rgb);
   LD=await (await fetch('../levels/levelData.json',{cache:'no-store'})).json();
   $('saveN').value=Math.max(...Object.values(LD).map(v=>v.ID))+1;
+  SERVER=await fetch('/api/ping',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+  $('localSave').style.display=SERVER?'':'none';
+  $('modeHint').innerHTML=SERVER?'Bản trên máy: lưu thẳng vào <code>levels/</code>, hoặc mở gói màn người khác gửi rồi lưu.':
+    'Tạo màn xong, bấm <b>Tải gói màn</b> rồi gửi file .json đó cho người quản lý game để đưa vào game. Mở gói màn để xem lại, chơi thử, kiểm độ khó.';
   buildPalette();
   for(const k of ['c0','c1','c2']){const s=$(k);s.innerHTML='<option value="">(tự chọn)</option>'+FAMS.map(f=>`<option value="${f}">${FAM_NAME[f]}</option>`).join('')}
   await loadTemplate();
@@ -219,7 +230,25 @@ function splitBand(cnt,tplBlocks,rng,subTag){
 
 // ---------- tạo màn ----------
 let IMG_MAIN=null,IMG_SUB=null,SPLIT_SEED=(Math.random()*2**32)>>>0;
-function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+// đọc ảnh: thử createImageBitmap (nhanh, nhiều định dạng), không được thì qua thẻ <img> (Safari đọc được HEIC/TIFF)
+async function loadImg(file){
+  if(file.type&&!file.type.startsWith('image/')&&!/\.(heic|heif|avif|webp|bmp|gif|svg|tiff?|jpe?g|png|jfif|ico)$/i.test(file.name))throw Error('file không phải ảnh');
+  try{if(!/svg/i.test(file.type))return await createImageBitmap(file)}catch(e){}
+  return await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);
+    im.onerror=()=>rej(Error(/\.(heic|heif)$/i.test(file.name)||/hei[cf]/i.test(file.type)?'trình duyệt này không đọc được ảnh HEIC của iPhone. Mở công cụ bằng Safari, hoặc đổi ảnh sang JPG/PNG':/\.tiff?$/i.test(file.name)?'trình duyệt này không đọc được TIFF. Dùng Safari hoặc đổi sang JPG/PNG':'không đọc được ảnh này'));im.src=u})}
+async function setImage(which,file){
+  try{const im=await loadImg(file);if(which==='main')IMG_MAIN=im;else IMG_SUB=im;
+    const t=$(which==='main'?'tMain':'tSub');t.src=URL.createObjectURL(file);t.style.display='block';
+    if(which==='sub')$('clrSub').style.display='';
+    log(`Đã nạp ảnh ${file.name||'dán từ bộ nhớ'} (${im.width}×${im.height})`);generate()}
+  catch(e){alert('Không mở được ảnh: '+e.message);log('Lỗi ảnh: '+e.message)}}
+function bindDrop(id,which){const d=$(id),inp=d.querySelector('input');
+  inp.onchange=e=>{if(e.target.files[0])setImage(which,e.target.files[0]);e.target.value=''};
+  ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));
+  ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
+  d.addEventListener('drop',async e=>{const f=e.dataTransfer.files[0];if(f)return setImage(which,f);
+    const url=e.dataTransfer.getData('text/uri-list')||e.dataTransfer.getData('text/plain'); // kéo ảnh từ trang web khác
+    if(url&&/^https?:|^data:image/.test(url)){try{const b=await (await fetch(url)).blob();setImage(which,new File([b],'anh-keo-tha',{type:b.type}))}catch(err){alert('Không tải được ảnh kéo từ trang web (trang đó chặn). Hãy lưu ảnh về máy rồi kéo thả file.')}}})}
 function generate(){
   if(!IMG_MAIN||!TPL)return;
   const t0=performance.now();const W=300,{pic,bands,J:TJ,cfg}=TPL,H=pic.H,sm=+$('smooth').value;
@@ -310,11 +339,24 @@ async function save(){const n=+$('saveN').value|0;if(n<1)return;
     const j=await r.json();if(!j.ok)throw Error(j.error);
     $('saveMsg').innerHTML=`<span class="ok">Đã lưu ${j.file}${j.overwrote?' (ghi đè)':''} và cập nhật levelData.json (${j.levels} màn).</span> Vào game, mục Cài đặt → "Tới màn ${n}".`;
     LD[n]={ID:n,levelId:20000+n,...CUR.cfg};$('saveN').value=Math.max(...Object.values(LD).map(v=>v.ID))+1;log('Lưu màn '+n)}
-  catch(e){$('saveMsg').innerHTML=`<span class="bad">Không lưu được qua server (${e.message}).</span> Chạy công cụ bằng <code>python3 tools/server.py</code>, hoặc bấm "Tải file về".`}}
-function download(){const n=+$('saveN').value|0;const level={...CUR.level,level:n};
-  const dl=(name,obj,fmt)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fmt?JSON.stringify(obj,null,0):JSON.stringify(obj)],{type:'application/json'}));a.download=name;a.click()};
-  dl(`${20000+n}.json`,level);const ld={...LD,[n]:{ID:n,levelId:20000+n,...CUR.cfg}};dl('levelData.json',ld,true);
-  $('saveMsg').textContent=`Đã tải ${20000+n}.json và levelData.json: chép cả hai vào thư mục levels/.`}
+  catch(e){$('saveMsg').innerHTML=`<span class="bad">Không lưu được qua server (${e.message}).</span> Chạy công cụ bằng <code>python3 tools/server.py</code>, hoặc bấm "Tải gói màn".`}}
+function download(){
+  const pack={format:'xoa-cat-level-pack',version:1,template:TPL.n,createdAt:new Date().toISOString(),cfg:CUR.cfg,level:CUR.level};
+  const d=new Date(),pad=x=>String(x).padStart(2,'0');const name=`man-xoa-cat_khuon${TPL.n}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  $('saveMsg').innerHTML=`<span class="ok">Đã tải ${name}.</span> ${SERVER?'':'Gửi file này cho người quản lý game.'}`;log('Tải gói màn '+name)}
+// mở gói màn (người khác gửi): xem trước, chơi thử, kiểm độ khó, và (bản trên máy) lưu vào game
+async function openPack(file){
+  try{const pack=JSON.parse(await file.text());
+    if(pack.format!=='xoa-cat-level-pack'||!pack.level||!pack.level.picture)throw Error('không phải gói màn Xoá Cát');
+    CUR=null;$('tpl').value=pack.template||31;await loadTemplate();
+    const L=pack.level,pic=decodeMap(L.picture),W=pic.W,H=pic.H;
+    const bands=[{key:'main',li:0,blocks:L.main}];for(const k of ['sub1','sub2']){const s=subOf(L,k);if(s)s.layers.forEach((x,li)=>bands.push({key:k,li,blocks:x}))}
+    let acc=0;for(const b of bands){b.y0=Math.round(acc/W);acc+=b.blocks.reduce((a,x)=>a+x.sand,0);b.y1=Math.round(acc/W)}bands[bands.length-1].y1=H;
+    CUR={level:L,cfg:pack.cfg||TPL.cfg,data:pic.data,W,H,bands,mainFams:[...new Set(L.main.map(b=>b.color))]};
+    drawPreview();checkLevel();['btnSave','btnDl','btnPlay','btnBot','btnTune'].forEach(k=>$(k).disabled=false);$('btnTune').disabled=true;
+    $('saveMsg').innerHTML=`<span class="ok">Đã mở gói ${file.name} (khuôn ${TPL.n}).</span>`;log('Mở gói màn '+file.name)}
+  catch(e){alert('Không mở được gói màn: '+e.message)}}
 
 // ---------- chơi thử ----------
 async function playIn(frame,obj){const w=frame.contentWindow;while(!w.__ready)await sleep(100);w.__headless=false;w.__customLevel=obj;w.loadLevel(0)}
@@ -401,8 +443,11 @@ async function tune(){if(busy)return;busy=true;setBtns(true);
 function setBtns(b){['btnBot','btnTune','btnGen','btnReseed','btnSave'].forEach(k=>$(k).disabled=b||(!CUR&&k!=='btnGen'))}
 
 // ---------- sự kiện ----------
-$('fMain').onchange=async e=>{if(!e.target.files[0])return;IMG_MAIN=await loadImg(e.target.files[0]);generate()};
-$('fSub').onchange=async e=>{IMG_SUB=e.target.files[0]?await loadImg(e.target.files[0]):null;generate()};
+bindDrop('dMain','main');bindDrop('dSub','sub');
+$('clrSub').onclick=()=>{IMG_SUB=null;$('tSub').style.display='none';$('clrSub').style.display='none';generate()};
+document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setImage('main',it.getAsFile())}});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault()); // thả trượt ra ngoài ô không mở ảnh đè trang
+$('btnPack').onclick=()=>$('fPack').click();$('fPack').onchange=e=>{if(e.target.files[0])openPack(e.target.files[0]);e.target.value=''};
 $('smooth').oninput=e=>{$('smV').textContent=e.target.value};$('smooth').onchange=generate;
 $('tpl').onchange=loadTemplate;
 document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{$('tpl').value=b.dataset.tpl;loadTemplate()});

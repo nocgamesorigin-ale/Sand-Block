@@ -1,5 +1,11 @@
 # Công cụ tạo màn – Xoá Cát
 
+**Bản công khai (chia sẻ cho người khác):** https://nocgamesorigin-ale.github.io/Sand-Block/tools/tao-man.html
+Người dùng thả ảnh, tạo màn, chơi thử, kiểm độ khó, rồi bấm **Tải gói màn** và gửi file `.json` cho người quản lý.
+Người quản lý mở bản trên máy (dưới đây), bấm **Mở gói màn…** rồi **Lưu vào levels/**.
+
+## Bản trên máy (có lưu vào game)
+
 Chạy trên máy (không cần mạng):
 
 ```bash

@@ -29,6 +29,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_GET(self):
+        if self.path == '/api/ping':  # công cụ dùng để biết đang chạy bản trên máy (có lưu) hay bản công khai
+            return self.reply(200, {'ok': True})
+        return super().do_GET()
+
     def do_POST(self):
         if self.path != '/api/save-level':
             return self.reply(404, {'ok': False, 'error': 'không có API này'})
