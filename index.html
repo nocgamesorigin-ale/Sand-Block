@@ -134,9 +134,10 @@ function decodeMap(p){const W=+p.width,H=+p.height,bits=+p.bitsPerIndex,pal=type
 // ================= Tài nguyên =================
 const IMG={};const IMG_LIST=['fx_font','GAME_button_qingchu','GAME_button_qingchucitie','GAME_button_qingchudaluan','GAME_tv','GAME_shouzhi','OTHERS_bingdong','OTHERS_xiangzi','OTHERS_wenhao','OTHERS_shuangceng','OTHERS_on','OTHERS_off','GAME_lianji','lizi','OTHERS_guang','sand_atom'];
 function loadImg(n){return new Promise(r=>{const im=new Image();im.onload=()=>{IMG[n]=im;r()};im.onerror=()=>r();im.src='img/'+n+'.png'})}
-let SHADES={},LEVELDATA={};
+let SHADES={},LEVELDATA={},MAXLV=500;
 const SND={};const SND_LIST=['bgm','shazi','fangzhi','bingkuai','button','videoitem','challengewin','hard','huode','challengeend',...Array.from({length:10},(_,i)=>'wangcheng'+(i+1))];
 const settings=Object.assign({sfx:true,bgm:true},JSON.parse(localStorage.getItem('xoacat_set')||'{}'));
+if(location.hash.includes('nosound')){settings.sfx=false;settings.bgm=false} // khung bot của công cụ tạo màn
 function saveSet(){localStorage.setItem('xoacat_set',JSON.stringify(settings))}
 SND_LIST.forEach(n=>{const a=new Audio('sounds/'+n+'.mp3');a.preload='auto';SND[n]=a});
 SND.bgm.loop=true;SND.bgm.volume=.35;
@@ -172,10 +173,12 @@ function famOf(id){return id<100?id:Math.floor(id/100)}
 function shadeRGB(id){if(id<100)return hex2rgb(COLORS[id-1]||'#ff00ff');const f=Math.floor(id/100),s=SHADES[f];const h=s&&s[id%100];return h?hex2rgb('#'+h):hex2rgb(COLORS[f-1]||'#ff00ff')}
 
 async function loadLevel(n){
-  n=Math.max(1,Math.min(500,n|0));
+  // màn tự tạo (tools/tao-man.html): window.__customLevel={J,cfg} thì nạp thẳng, không tải file, không lưu tiến độ
+  const CUS=window.__customLevel||null;
+  n=CUS?(CUS.n||0):Math.max(1,Math.min(MAXLV,n|0));
   const id=20000+n;
-  const res=await fetch('levels/'+id+'.json');const J=await res.json();
-  const cfg=LEVELDATA[id]||{perSandNum:150,hard:0};
+  const J=CUS?CUS.J:await (await fetch('levels/'+id+'.json')).json();
+  const cfg=CUS?CUS.cfg:(LEVELDATA[id]||{perSandNum:150,hard:0});
   // ---- lưới cát ----
   const pic=decodeMap(J.picture);
   const W=pic.W,H=pic.H;
@@ -189,7 +192,7 @@ async function loadLevel(n){
   // bảng màu dùng nhanh
   const rgbCache=new Map();
   // ---- hàng chờ (LevelBuilder.build) ----
-  const seed=(Date.now()>>>0);
+  const seed=CUS&&CUS.seed!=null?CUS.seed>>>0:(Date.now()>>>0);
   const built=buildQueue(J,cfg,seed);
   G={n,J,cfg,W,H,grid,nz,famCount,heights,rgbCache,demand,fixed,origin,homeX,fixedRows,slidePend:new Uint8Array(W),spreading:false,mixPending:false,dTop:new Int32Array(W).fill(1e9),dBot:new Int32Array(W).fill(-1),dList:[],frameNo:0,fx:[],ebCombo:0,ebLeft:0,
     total:famCount.reduce((a,b)=>a+b,0),
@@ -207,15 +210,15 @@ async function loadLevel(n){
   G.img=G.imgCanvas.getContext('2d').createImageData(W,G.viewH);
   revealHeads();
   buildTrayParts();GL3D.addQuad('sandq',SAND_HW,SAND_HW*G.viewH/G.W);
-  $('lvl').textContent='Màn '+n;
+  $('lvl').textContent=CUS?'Thử màn mới':'Màn '+n;
   $('hard').style.display=cfg.hard?'block':'none';
-  localStorage.setItem('xoacat_level',n);
+  if(!CUS)localStorage.setItem('xoacat_level',n);
   hideMasks();
   $('tut').style.display=G.tutorial?'block':'none';
   $('tut').querySelector('div').textContent='Kéo khối từ hàng chờ vào khay. Khối sẽ hút cát cùng màu ở đáy bức tranh!';
   if(cfg.hard)play('hard');
-  showMechIntro();
-  if(location.hash.includes('debug'))window.__xs=G;
+  if(!window.__headless)showMechIntro();
+  if(location.hash.includes('debug')||CUS)window.__xs=G;
 }
 
 function pieceFrom(p){
@@ -466,6 +469,7 @@ const rv=()=>Math.random()*2-1;
 function updateFlights(dt){
   for(let i=G.emitters.length-1;i>=0;i--){const e=G.emitters[i];e.t+=dt;
     const want=Math.min(e.total,Math.floor(Math.min(e.t,e.dur)*e.rate)+1);
+    if(window.__headless)e.emitted=want; // bot của công cụ tạo màn: bỏ hạt bay (chỉ để nhìn), thời điểm chạm khay vẫn theo e.life
     for(;e.emitted<want;e.emitted++){const a=Math.random()*Math.min(dt,e.t); // trải đều trong khung hình
       const k=1+.06*rv();G.particles.push({x:e.x+18*rv(),y:e.y+12*rv(),vx:e.vx*k,vy:e.vy*(1+.04*rv()),g:e.g,age:a,life:e.life,s0:13+5*rv(),s1:8+3*rv(),c:e.color})}
     if(!e.landed&&e.t>=e.life)e.landed=true;
@@ -720,9 +724,8 @@ function drawTutorialHand(){
 
 // ================= Vòng lặp =================
 let lastT=performance.now();
-function frame(now){
-  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-  if(G){
+// một bước logic (không vẽ); công cụ tạo màn gọi trực tiếp để bot chơi nhanh (window.__headless)
+function simulate(dt){
     G.t+=dt;
     if(G.state==='play'){
       // SandView.step mỗi 1/60 s; SandCollectController kiểm tra hút mỗi 2 khung (SandCollectCheckFrames)
@@ -737,6 +740,11 @@ function frame(now){
     updateFlights(dt);if(G.state!=='play')updateFall(dt);
     if(G.shuffleFx>0)G.shuffleFx=Math.max(0,G.shuffleFx-dt);
     L.items.forEach(it=>{if(it.press>0)it.press-=dt});
+}
+function frame(now){
+  const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  if(G&&!window.__headless){
+    simulate(dt);
     GL3D.begin(VW,VH,SCALE,DPR);drawSceneGL();
     ctx.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);ctx.clearRect(0,0,VW,VH);
     drawProgress();drawLabels();drawParticles();drawFx();drawItems();drawTutorialHand();
@@ -830,7 +838,7 @@ $('togSfx').onclick=()=>{settings.sfx=!settings.sfx;saveSet();refreshToggles();p
 $('togBgm').onclick=()=>{settings.bgm=!settings.bgm;saveSet();refreshToggles();if(settings.bgm)SND.bgm.play().catch(()=>{});else SND.bgm.pause()};
 $('btnGo').onclick=()=>{play('button');loadLevel(+$('lvIn').value||1)};
 $('btnReplay').onclick=()=>{play('button');loadLevel(G.n)};
-$('btnNext').onclick=()=>{play('button');loadLevel(G.n>=500?1:G.n+1)};
+$('btnNext').onclick=()=>{play('button');loadLevel(G.n>=MAXLV?1:G.n+1)};
 $('btnRetry').onclick=()=>{play('button');loadLevel(G.n)};
 $('btnCont').onclick=()=>{play('button');$('failM').classList.remove('show');G.state='play';G.stuckT=-3;toast('Dùng vật phẩm bên dưới để gỡ kẹt',2200)};
 $('mechOk').onclick=()=>{play('button');$('mech').classList.remove('show');setTimeout(showMechIntro,150)};
@@ -848,12 +856,12 @@ addEventListener('resize',layout);
   await buildGradients();
   const [cols,ld]=await Promise.all([fetch('levels/colors.json').then(r=>r.json()),fetch('levels/levelData.json').then(r=>r.json())]);
   cols.forEach(c=>SHADES[c.color]=c.rgb);
-  Object.values(ld).forEach(v=>LEVELDATA[v.levelId]=v);
+  Object.values(ld).forEach(v=>LEVELDATA[v.levelId]=v);MAXLV=Math.max(...Object.values(ld).map(v=>v.ID));$('lvIn').max=MAXLV;
   try{await document.fonts.load('30px jcyt')}catch(e){}
   const q=new URLSearchParams(location.search);
   await loadLevel(+q.get('level')||+localStorage.getItem('xoacat_level')||1);
   $('loading').remove();
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame);window.__ready=true;
 })();
 </script>
 </body>

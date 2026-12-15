@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Công cụ tạo màn – Xoá Cát</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:#16133a;color:#e9e6ff}
+h1{font-size:18px;margin:0}
+header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:#211c55;border-bottom:1px solid #3a3480}
+header .sub{opacity:.7;font-size:13px}
+main{display:grid;grid-template-columns:330px 1fr 400px;gap:14px;padding:14px;align-items:start}
+@media(max-width:1250px){main{grid-template-columns:330px 1fr}}
+@media(max-width:860px){main{grid-template-columns:1fr}#pics{flex-wrap:wrap}}
+section{background:#211c55;border:1px solid #3a3480;border-radius:12px;padding:12px 14px;margin-bottom:14px}
+section h2{font-size:14px;margin:0 0 8px;color:#bdb6ff;text-transform:uppercase;letter-spacing:.5px}
+label{display:block;margin:8px 0 3px;opacity:.85}
+input[type=number],select{width:100%;padding:6px 8px;border-radius:8px;border:1px solid #4a43a0;background:#15123a;color:#fff;font:inherit}
+input[type=file]{width:100%;font-size:12px}
+input[type=range]{width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+button{font:inherit;font-weight:600;padding:8px 12px;border-radius:9px;border:0;background:#6b5fe0;color:#fff;cursor:pointer}
+button:hover{background:#7d72ff}
+button:disabled{opacity:.45;cursor:default}
+button.green{background:#2f9e44}button.green:hover{background:#3cb853}
+button.gray{background:#3a3480}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.hint{font-size:12px;opacity:.65;margin-top:4px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 3px;border-radius:9px;background:#15123a;font-size:12px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid rgba(255,255,255,.35);vertical-align:middle}
+#pics{display:flex;gap:14px;align-items:flex-start}
+#mainCv{width:300px;height:300px;image-rendering:pixelated;border-radius:6px;background:#000}
+#towerWrap{height:600px;overflow:auto;border-radius:6px;background:#000}
+#towerCv{width:150px;image-rendering:pixelated;display:block}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:4px 6px;border-bottom:1px solid #332d78;text-align:left;vertical-align:top}
+th{color:#bdb6ff;font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:#7ee07e}.warn{color:#ffcf5a}.bad{color:#ff7a7a}
+#phone{width:375px;height:700px;border:0;border-radius:18px;background:#1d1846;display:block}
+#botFrame{position:fixed;left:-2000px;top:0;width:375px;height:700px;border:0}
+#log{font-size:12px;opacity:.85;white-space:pre-wrap;max-height:120px;overflow:auto}
+.bar{height:8px;border-radius:4px;background:#15123a;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:#7d72ff;transition:width .2s}
+#bands{max-height:420px;overflow:auto}
+</style>
+</head>
+<body>
+<header><h1>🧱 Công cụ tạo màn – Xoá Cát</h1><span class="sub">Ảnh → tranh cát → khối, giữ độ khó theo màn khuôn của game gốc</span></header>
+<main>
+<div>
+  <section>
+    <h2>1. Ảnh</h2>
+    <label>Tranh chính (vuông, người chơi thấy đầu tiên)</label>
+    <input type="file" id="fMain" accept="image/*">
+    <label>Tranh phụ phía trên (tuỳ chọn)</label>
+    <input type="file" id="fSub" accept="image/*">
+    <div class="hint">Bỏ trống: giữ nguyên phần tranh phụ và các khối phía trên của màn khuôn (độ khó phần đó giống hệt khuôn).</div>
+    <label>Làm mượt mảng màu: <b id="smV">2</b></label>
+    <input type="range" id="smooth" min="0" max="4" value="2">
+    <div class="hint">Gom đốm màu vụn vào mảng lớn. Đốm vụn làm màn khó bất thường.</div>
+  </section>
+  <section>
+    <h2>2. Màn khuôn</h2>
+    <div class="row"><div><label>Màn khuôn (1–500)</label><input type="number" id="tpl" min="1" max="500" value="31"></div></div>
+    <div class="btns"><button class="gray" data-tpl="31">Thường (31)</button><button class="gray" data-tpl="32">Thường+ (32)</button><button class="gray" data-tpl="35">Khó (35)</button><button class="gray" data-tpl="100">Khó+băng (100)</button></div>
+    <div id="tplInfo" class="hint"></div>
+    <label><input type="checkbox" id="newHoles"> Đổi vị trí lỗ trên khay (giữ số lỗ)</label>
+  </section>
+  <section>
+    <h2>3. Màu tranh chính</h2>
+    <div class="row"><select id="c0"></select><select id="c1"></select><select id="c2"></select></div>
+    <div class="hint">Mọi màn gốc dùng đúng 3 họ màu ở tranh chính. Để trống = tự chọn 3 màu chiếm nhiều nhất.</div>
+    <div class="btns"><button id="btnGen">Tạo màn</button><button class="gray" id="btnReseed" title="Chia khối và lỗ khay theo seed khác">Chia lại</button></div>
+  </section>
+  <section>
+    <h2>4. Lưu</h2>
+    <div class="row"><div><label>Lưu thành màn số</label><input type="number" id="saveN" min="1" max="9999"></div></div>
+    <div class="btns"><button class="green" id="btnSave" disabled>Lưu vào levels/</button><button class="gray" id="btnDl" disabled>Tải file về</button></div>
+    <div id="saveMsg" class="hint"></div>
+  </section>
+</div>
+
+<div>
+  <section>
+    <h2>Xem trước tranh cát</h2>
+    <div id="pics">
+      <div><canvas id="mainCv" width="300" height="300"></canvas><div class="hint">Tranh chính (300 hàng đáy)</div><div id="mainChips" class="chips" style="margin-top:6px"></div></div>
+      <div><div id="towerWrap"><canvas id="towerCv" width="300" height="10"></canvas></div><div class="hint">Cả tháp cát (đáy ở dưới)</div></div>
+      <div style="flex:1;min-width:0"><div id="bands"></div><div id="checks" style="margin-top:8px"></div></div>
+    </div>
+  </section>
+  <section>
+    <h2>5. Kiểm độ khó bằng bot</h2>
+    <div class="row" style="max-width:520px"><div><label>Số ván mỗi màn</label><input type="number" id="runs" min="2" max="40" value="12"></div><div><label>&nbsp;</label><button id="btnBot" disabled>Kiểm độ khó</button></div><div><label>&nbsp;</label><button class="gray" id="btnTune" disabled>Tự chỉnh</button></div></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="botRes" style="margin-top:10px"></div>
+    <div class="hint">Bot chơi màn khuôn và màn mới với cùng các seed xếp hàng chờ. Khi kẹt, bot dùng nam châm (tính là 1 lần "cần vật phẩm") để chơi tiếp. Bot không chơi như người: số liệu dùng để so hai màn với nhau, không phải đo cảm giác người chơi.</div>
+    <div id="log"></div>
+  </section>
+</div>
+
+<div>
+  <section>
+    <h2>Chơi thử</h2>
+    <iframe id="phone" src="../index.html"></iframe>
+    <div class="btns"><button id="btnPlay" disabled>Chơi màn mới</button><button class="gray" id="btnPlayTpl">Chơi màn khuôn</button></div>
+  </section>
+</div>
+</main>
+<iframe id="botFrame" src="../index.html#nosound"></iframe>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const FAMS=[1,2,3,4,5,6,7,8,11];
+const FAM_NAME={1:'Xanh dương',2:'Xanh lá mạ',3:'Xanh ngọc',4:'Vàng',5:'Tím',6:'Đỏ',7:'Hồng',8:'Nâu đỏ',11:'Cam'};
+let COLORS,decodeMap,PIECES,SH={},LD={},TPL=null,CUR=null;
+const log=s=>{$('log').textContent=(new Date().toLocaleTimeString()+'  '+s+'\n'+$('log').textContent).slice(0,4000)};
+
+// ---------- lấy hàm/bảng dùng chung từ game ----------
+async function boot(){
+  const html=await (await fetch('../index.html',{cache:'no-store'})).text();
+  const grab=re=>{const m=html.match(re);if(!m)throw Error('không tìm thấy '+re);return m[0]};
+  const src=[grab(/const COLORS=\[[^\]]*\];/),grab(/const PIECES=\[[^\n]*\];/),grab(/const B64="[^"]*";/),grab(/function b64bytes[^\n]*/),grab(/function decodeMap\(p\)\{[\s\S]*?return\{W,H,data:out\}\}/)].join('\n');
+  ({COLORS,PIECES,decodeMap}=new Function(src+'\nreturn{COLORS,PIECES,decodeMap}')());
+  const cols=await (await fetch('../levels/colors.json')).json();cols.forEach(c=>SH[c.color]=c.rgb);
+  LD=await (await fetch('../levels/levelData.json',{cache:'no-store'})).json();
+  $('saveN').value=Math.max(...Object.values(LD).map(v=>v.ID))+1;
+  buildPalette();
+  for(const k of ['c0','c1','c2']){const s=$(k);s.innerHTML='<option value="">(tự chọn)</option>'+FAMS.map(f=>`<option value="${f}">${FAM_NAME[f]}</option>`).join('')}
+  await loadTemplate();
+}
+
+// ---------- màu ----------
+const hex2rgb=h=>{const v=parseInt(h.replace('#',''),16);return[v>>16&255,v>>8&255,v&255]};
+function idRGB(id){if(id<100)return hex2rgb(COLORS[id-1]||'#ff00ff');const f=Math.floor(id/100),s=SH[f];return hex2rgb(s&&s[id%100]?'#'+s[id%100]:COLORS[f-1])}
+const famOf=id=>id<100?id:Math.floor(id/100);
+function lab([r,g,b]){const L=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};r=L(r);g=L(g);b=L(b);
+  let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=f(x);y=f(y);z=f(z);return[116*y-16,500*(x-y),200*(y-z)]}
+let PAL=[];// {id,f,lab}
+function buildPalette(){PAL=[];for(const f of FAMS){PAL.push({id:f,f,lab:lab(hex2rgb(COLORS[f-1]))});if(SH[f])SH[f].forEach((h,i)=>PAL.push({id:f*100+i,f,lab:lab(hex2rgb('#'+h))}))}}
+const d2=(a,b)=>(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
+function nearestMaker(fams){const P=PAL.filter(p=>fams.includes(p.f));const cache=new Map();
+  return(r,g,b)=>{const k=(r>>2)<<12|(g>>2)<<6|(b>>2);let v=cache.get(k);if(v!==undefined)return v;
+    const L=lab([r,g,b]);let best=null,bd=1e18;for(const p of P){const d=d2(L,p.lab);if(d<bd){bd=d;best=p}}cache.set(k,best.id);return best.id}}
+
+// ---------- ngẫu nhiên có seed ----------
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+// ---------- ảnh -> điểm ảnh 300 x rows (hàng 0 = trên cùng của ảnh) ----------
+function imageRGB(img,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
+  x.imageSmoothingQuality='high';x.drawImage(img,(W-w)/2,(H-h)/2,w,h);return x.getImageData(0,0,W,H).data}
+// lượng tử hoá một vùng: trả về id (hàng 0 = trên cùng) + họ màu được dùng
+function quantize(rgb,W,H,fixedFams,maxFams,smooth){
+  const N=W*H,anyN=nearestMaker(FAMS),ids=new Uint16Array(N),cnt={};
+  for(let i=0;i<N;i++){const id=anyN(rgb[i*4],rgb[i*4+1],rgb[i*4+2]);ids[i]=id;const f=famOf(id);cnt[f]=(cnt[f]||0)+1}
+  let fams=fixedFams&&fixedFams.length?fixedFams.slice():Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]).slice(0,maxFams);
+  const nn=nearestMaker(fams);const fam=new Uint8Array(N);
+  for(let i=0;i<N;i++){const id=nn(rgb[i*4],rgb[i*4+1],rgb[i*4+2]);ids[i]=id;fam[i]=famOf(id)}
+  // lọc đa số (mode) theo họ màu để gom đốm vụn
+  for(let pass=0;pass<(smooth?2:0);pass++){const out=new Uint8Array(N),r=smooth;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=new Uint32Array(12);
+      for(let yy=Math.max(0,y-r);yy<=Math.min(H-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(W-1,x+r);xx++)c[fam[yy*W+xx]]++;
+      let bf=fam[y*W+x],bc=c[bf];for(const f of fams)if(c[f]>bc){bc=c[f];bf=f}out[y*W+x]=bf}
+    fam.set(out)}
+  const per={};for(const f of fams)per[f]=nearestMaker([f]);
+  for(let i=0;i<N;i++)if(famOf(ids[i])!==fam[i])ids[i]=per[fam[i]](rgb[i*4],rgb[i*4+1],rgb[i*4+2]);
+  const used=[...new Set(fam)];return{ids,fams:fams.filter(f=>used.includes(f))}}
+
+// ---------- mã hoá tranh (ngược với decodeMap của game) ----------
+function encodeMap(data,W,H){
+  const pal=[...new Set(data)].sort((a,b)=>a-b),idx=new Map(pal.map((v,i)=>[v,i]));
+  const bits=Math.max(1,Math.ceil(Math.log2(pal.length))),hb=bits+4;const bytes=[];let d=0;
+  const put=(S)=>{for(let b=0;b<hb;b++){const q=d>>3;if(bytes[q]===undefined)bytes[q]=0;if(S>>b&1)bytes[q]|=1<<(d&7);d++}};
+  for(let i=0;i<data.length;){const v=data[i];let g=1;while(g<16&&i+g<data.length&&data[i+g]===v)g++;put(idx.get(v)|(g-1)<<bits);i+=g}
+  let s='';const u8=Uint8Array.from(bytes);for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));
+  return{format:'pixel-map-rle',version:1,width:W,height:H,palette:pal,bitsPerIndex:bits,runs:btoa(s)}}
+
+// ---------- màn khuôn ----------
+const subOf=(J,k)=>J[k]?(typeof J[k]==='string'?JSON.parse(J[k]):J[k]):null;
+async function loadTemplate(){
+  const n=Math.max(1,Math.min(500,+$('tpl').value|0));$('tpl').value=n;
+  const J=await (await fetch(`../levels/${20000+n}.json`)).json();const cfg=LD[n];const pic=decodeMap(J.picture);
+  // các băng: main = 300 hàng đáy, sau đó từng lớp sub1, sub2 (theo tổng cát / bề rộng)
+  const bands=[{key:'main',li:0,blocks:J.main}];
+  for(const k of ['sub1','sub2']){const s=subOf(J,k);if(s)s.layers.forEach((L,li)=>bands.push({key:k,li,blocks:L}))}
+  let acc=0;for(const b of bands){const tot=b.blocks.reduce((a,x)=>a+x.sand,0);b.y0=Math.round(acc/pic.W);acc+=tot;b.y1=Math.round(acc/pic.W)}
+  bands[bands.length-1].y1=pic.H;
+  TPL={n,J,cfg,pic,bands};
+  const all=bands.flatMap(b=>b.blocks);
+  const holes=J.tray.map.flat().filter(v=>!v).length;
+  const mech=[cfg.doubleConfig&&'hai lớp '+cfg.doubleConfig,cfg.questionConfig&&'dấu hỏi',cfg.iceConfig&&'băng '+cfg.iceConfig,cfg.boxcCnfig&&'thùng '+cfg.boxcCnfig].filter(Boolean).join(' · ')||'không chướng ngại';
+  $('tplInfo').innerHTML=`Màn ${n}${cfg.hard?' <b class="bad">KHÓ</b>':''}: ${all.length} khối, ${bands.length} băng, tranh 300×${pic.H}, khay ${J.tray.width}×${J.tray.height} (${holes} lỗ), ${mech}.`;
+  if(CUR)generate();
+}
+
+// ---------- chia một băng thành khối theo khuôn ----------
+function splitBand(cnt,tplBlocks,rng,subTag){
+  const k=tplBlocks.length;let fams=Object.keys(cnt).map(Number).filter(f=>cnt[f]>0).sort((a,b)=>cnt[b]-cnt[a]);
+  const N=fams.reduce((a,f)=>a+cnt[f],0);
+  const m={};let used=0;const frac=[];
+  for(const f of fams){const e=k*cnt[f]/N;m[f]=Math.max(1,Math.floor(e));used+=m[f];frac.push([e-Math.floor(e),f])}
+  frac.sort((a,b)=>b[0]-a[0]);for(let i=0;used<k;i=(i+1)%frac.length){m[frac[i][1]]++;used++}
+  while(used>k){const f=fams.filter(f=>m[f]>1).sort((a,b)=>m[b]-m[a])[0];m[f]--;used--}
+  const out=[];
+  for(const f of fams){const w=Array.from({length:m[f]},()=>0.65+0.7*rng()),sw=w.reduce((a,b)=>a+b,0);let left=cnt[f];
+    w.forEach((x,i)=>{const s=i===w.length-1?left:Math.floor(cnt[f]*x/sw);left-=s;out.push({color:f,sand:s})})}
+  // hình khối: khối nhiều cát nhận hình nhiều ô (giống tương quan ở màn gốc)
+  const shapes=tplBlocks.slice().sort((a,b)=>a.cellCount-b.cellCount||a.sand-b.sand);
+  out.sort((a,b)=>a.sand-b.sand);
+  // trộn thứ tự trong băng một chút để màu không xếp theo cỡ
+  return shapes.map((t,i)=>{const o={type:t.type,rotation:t.rotation,cellCount:t.cellCount,color:out[i].color,sand:out[i].sand};if(subTag)o.sub=subTag;return o})
+    .sort(()=>rng()-.5)}
+
+// ---------- tạo màn ----------
+let IMG_MAIN=null,IMG_SUB=null,SPLIT_SEED=(Math.random()*2**32)>>>0;
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=u})}
+function generate(){
+  if(!IMG_MAIN||!TPL)return;
+  const t0=performance.now();const W=300,{pic,bands,J:TJ,cfg}=TPL,H=pic.H,sm=+$('smooth').value;
+  const rng=mulberry32(SPLIT_SEED);
+  const data=new Uint16Array(W*H);
+  // tranh chính
+  const fixed=['c0','c1','c2'].map(k=>+$(k).value).filter(Boolean);
+  const qm=quantize(imageRGB(IMG_MAIN,W,300),W,300,fixed.length===3?fixed:null,3,sm);
+  for(let r=0;r<300;r++)for(let x=0;x<W;x++)data[(299-r)*W+x]=qm.ids[r*W+x];
+  // tranh phụ
+  const nb=[];
+  if(IMG_SUB){const R=H-300,rgb=imageRGB(IMG_SUB,W,R);
+    for(const b of bands.slice(1)){const h=b.y1-b.y0,part=new Uint8ClampedArray(W*h*4);
+      // băng [y0,y1) trong tháp ứng với hàng ảnh R-1-(y-300)
+      for(let y=b.y0;y<b.y1;y++){const r=R-1-(y-300);part.set(rgb.subarray(r*W*4,(r+1)*W*4),(b.y1-1-y)*W*4)}
+      const q=quantize(part,W,h,null,Math.min(3,b.blocks.length),sm);
+      for(let y=b.y0;y<b.y1;y++)for(let x=0;x<W;x++)data[y*W+x]=q.ids[(b.y1-1-y)*W+x]}}
+  else for(let i=300*W;i<W*H;i++)data[i]=pic.data[i];
+  // chia khối theo băng
+  const cntOf=(y0,y1)=>{const c={};for(let i=y0*W;i<y1*W;i++){const v=data[i];if(v){const f=famOf(v);c[f]=(c[f]||0)+1}}return c};
+  let main;const sub={sub1:[],sub2:[]};
+  // băng theo tranh mới: main là 300 hàng đáy, các băng trên giữ ranh giới khuôn
+  for(const b of bands){
+    if(b.key==='main'){main=splitBand(cntOf(0,300),b.blocks,rng,null);nb.push({...b,y0:0,y1:300,blocks:main});continue}
+    const L=IMG_SUB?splitBand(cntOf(b.y0,b.y1),b.blocks,rng,b.key==='sub1'?1:2):b.blocks.map(x=>({...x}));
+    sub[b.key].push(L);nb.push({...b,blocks:L})}
+  // khi tranh phụ do người dùng đưa vào, ranh giới băng được làm khớp tuyệt đối: cát của băng = đúng số hạt trong các hàng của băng
+  // khay
+  const tray=JSON.parse(JSON.stringify(TJ.tray));
+  if($('newHoles').checked){const holes=tray.map.flat().filter(v=>!v).length;tray.map=tray.map.map(r=>r.map(()=>1));
+    const cells=[];tray.map.forEach((r,y)=>r.forEach((_,x)=>cells.push([y,x])));for(let i=0;i<holes;i++){const [y,x]=cells.splice(Math.floor(rng()*cells.length),1)[0];tray.map[y][x]=0}}
+  const level={format:'sand-level-source',version:1,level:0,pic:0,sandLine:TJ.sandLine,seed:(rng()*2**32)>>>0,verticalNum:TJ.verticalNum,tray,
+    picture:encodeMap(data,W,H),main,sub1:sub.sub1.length?{layers:sub.sub1}:null,sub2:sub.sub2.length?{layers:sub.sub2}:null};
+  if(!level.sub1)delete level.sub1;if(!level.sub2)delete level.sub2;
+  const lcfg={hard:cfg.hard,doubleConfig:cfg.doubleConfig,questionConfig:cfg.questionConfig,iceConfig:cfg.iceConfig,boxcCnfig:cfg.boxcCnfig,goldReward:cfg.goldReward,perSandNum:cfg.perSandNum};
+  CUR={level,cfg:lcfg,data,W,H,bands:nb,mainFams:qm.fams};
+  drawPreview();checkLevel();
+  ['btnSave','btnDl','btnPlay','btnBot','btnTune'].forEach(k=>$(k).disabled=false);
+  log(`Tạo màn từ khuôn ${TPL.n} xong (${(performance.now()-t0).toFixed(0)} ms).`);
+}
+
+// ---------- xem trước ----------
+function drawPreview(){const {data,W,H,bands,mainFams}=CUR;
+  const mc=$('mainCv').getContext('2d'),mi=mc.createImageData(300,300);
+  const tv=$('towerCv');tv.height=H;tv.style.height=(H/2)+'px';const tc=tv.getContext('2d'),ti=tc.createImageData(W,H);
+  const cache=new Map();const rgbOf=v=>{let c=cache.get(v);if(!c){c=v?idRGB(v):[0,0,0];cache.set(v,c)}return c};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=rgbOf(data[y*W+x]),o=((H-1-y)*W+x)*4;ti.data[o]=c[0];ti.data[o+1]=c[1];ti.data[o+2]=c[2];ti.data[o+3]=255;
+    if(y<300){const m=((299-y)*300+x)*4;mi.data[m]=c[0];mi.data[m+1]=c[1];mi.data[m+2]=c[2];mi.data[m+3]=255}}
+  mc.putImageData(mi,0,0);tc.putImageData(ti,0,0);
+  tc.strokeStyle='rgba(255,255,255,.8)';tc.lineWidth=2;for(const b of bands){tc.beginPath();tc.moveTo(0,H-b.y1);tc.lineTo(W,H-b.y1);tc.stroke()}
+  $('towerWrap').scrollTop=1e6;
+  const sw=f=>`<span class="sw" style="background:${COLORS[f-1]}"></span>`;
+  $('mainChips').innerHTML=mainFams.map(f=>`<span class="chip">${sw(f)}${FAM_NAME[f]}</span>`).join('');
+  let h='<table><tr><th>Băng</th><th>Hàng</th><th>Khối (màu · ô · cát)</th></tr>';
+  bands.slice().reverse().forEach(b=>{h+=`<tr><td>${b.key==='main'?'Tranh chính':b.key+' #'+(b.li+1)}</td><td class="num">${b.y0}–${b.y1}</td><td><div class="chips">${b.blocks.map(x=>`<span class="chip">${sw(x.color)}${x.cellCount}ô · ${(x.sand/1000).toFixed(1)}k</span>`).join('')}</div></td></tr>`});
+  $('bands').innerHTML=h+'</table>'}
+
+// ---------- kiểm tra tính hợp lệ ----------
+function checkLevel(){const {level,data,W,H}=CUR;const issues=[],oks=[];
+  // tổng cát từng màu = số hạt của màu đó
+  const pix={},sand={};for(const v of data)if(v){const f=famOf(v);pix[f]=(pix[f]||0)+1}
+  const all=[...level.main,...(level.sub1?level.sub1.layers.flat():[]),...(level.sub2?level.sub2.layers.flat():[])];
+  all.forEach(b=>sand[b.color]=(sand[b.color]||0)+b.sand);
+  const fams=new Set([...Object.keys(pix),...Object.keys(sand)]);let bad=0;for(const f of fams)if((pix[f]||0)!==(sand[f]||0))bad++;
+  (bad?issues:oks).push(bad?`Lệch cát/hạt ở ${bad} màu`:'Tổng cát từng màu khớp tuyệt đối với tranh');
+  // từng băng có đủ cát (trong khoảng hàng của băng) cho các khối của nó
+  const tplAll=TPL.bands.flatMap(b=>b.blocks);
+  oks.push(`${all.length} khối (khuôn ${tplAll.length}), khối 2 ô: ${all.filter(b=>b.cellCount===2).length}`);
+  const mainFams=new Set(level.main.map(b=>b.color)).size;(mainFams===3?oks:issues).push(`Tranh chính dùng ${mainFams} họ màu${mainFams===3?'':' (màn gốc luôn là 3)'}`);
+  const minS=Math.min(...all.map(b=>b.sand));(minS<400?issues:oks).push(`Khối ít cát nhất: ${minS} hạt`);
+  // độ vụn: tỉ lệ hạt khác họ màu với hàng xóm bên phải/trên (tranh gốc ~ thấp)
+  let diff=0,tot=0;for(let y=0;y<299;y++)for(let x=0;x<W-1;x++){const a=famOf(data[y*W+x]);if(a!==famOf(data[y*W+x+1]))diff++;if(a!==famOf(data[(y+1)*W+x]))diff++;tot+=2}
+  const frag=diff/tot*100;CUR.frag=frag;
+  const tf=TPL.frag??(TPL.frag=(()=>{const d=TPL.pic.data;let df=0,t=0;for(let y=0;y<299;y++)for(let x=0;x<W-1;x++){const a=famOf(d[y*W+x]);if(a!==famOf(d[y*W+x+1]))df++;if(a!==famOf(d[(y+1)*W+x]))df++;t+=2}return df/t*100})());
+  (frag>tf*1.8+0.5?issues:oks).push(`Độ vụn tranh chính: ${frag.toFixed(2)}% (khuôn ${tf.toFixed(2)}%)`);
+  // độ phủ màu: mỗi cửa sổ 20 hàng (đúng vùng khối được hút) có đủ các màu của tranh chính không. Màu nằm dồn một chỗ (vd. viền ảnh ở đáy) làm khối chờ lâu -> khó hơn
+  const cov=d=>{const fs=new Set();for(let i=0;i<300*W;i++)fs.add(famOf(d[i]));let sum=0,n=0;for(let y=0;y<=280;y+=10){const seen=new Set();for(let yy=y;yy<y+20;yy++)for(let x=0;x<W;x++)seen.add(famOf(d[yy*W+x]));sum+=seen.size/fs.size;n++}return sum/n*100};
+  const cv=cov(data),tc=TPL.cov??(TPL.cov=cov(TPL.pic.data));
+  (cv<tc-4?issues:oks).push(`Độ phủ màu theo từng 20 hàng: ${cv.toFixed(0)}% (khuôn ${tc.toFixed(0)}%)${cv<tc-4?' – có đoạn tranh thiếu màu, khối sẽ phải chờ lâu. Ảnh có viền/khung ở đáy hay mảng một màu quá dày thường gây ra điều này.':''}`);
+  $('checks').innerHTML=oks.map(s=>`<div class="ok">✔ ${s}</div>`).join('')+issues.map(s=>`<div class="warn">⚠ ${s}</div>`).join('')}
+
+// ---------- lưu ----------
+async function save(){const n=+$('saveN').value|0;if(n<1)return;
+  if(n<=500&&!confirm(`Màn ${n} là màn có sẵn của game. Ghi đè màn này?`))return;
+  if(LD[n]&&n>500&&!confirm(`Màn ${n} đã có. Ghi đè?`))return;
+  const level={...CUR.level,level:n};
+  try{const r=await fetch('/api/save-level',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({n,level,cfg:CUR.cfg})});
+    const j=await r.json();if(!j.ok)throw Error(j.error);
+    $('saveMsg').innerHTML=`<span class="ok">Đã lưu ${j.file}${j.overwrote?' (ghi đè)':''} và cập nhật levelData.json (${j.levels} màn).</span> Vào game, mục Cài đặt → "Tới màn ${n}".`;
+    LD[n]={ID:n,levelId:20000+n,...CUR.cfg};$('saveN').value=Math.max(...Object.values(LD).map(v=>v.ID))+1;log('Lưu màn '+n)}
+  catch(e){$('saveMsg').innerHTML=`<span class="bad">Không lưu được qua server (${e.message}).</span> Chạy công cụ bằng <code>python3 tools/server.py</code>, hoặc bấm "Tải file về".`}}
+function download(){const n=+$('saveN').value|0;const level={...CUR.level,level:n};
+  const dl=(name,obj,fmt)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fmt?JSON.stringify(obj,null,0):JSON.stringify(obj)],{type:'application/json'}));a.download=name;a.click()};
+  dl(`${20000+n}.json`,level);const ld={...LD,[n]:{ID:n,levelId:20000+n,...CUR.cfg}};dl('levelData.json',ld,true);
+  $('saveMsg').textContent=`Đã tải ${20000+n}.json và levelData.json: chép cả hai vào thư mục levels/.`}
+
+// ---------- chơi thử ----------
+async function playIn(frame,obj){const w=frame.contentWindow;while(!w.__ready)await sleep(100);w.__headless=false;w.__customLevel=obj;w.loadLevel(0)}
+$('btnPlay').onclick=()=>playIn($('phone'),{J:CUR.level,cfg:CUR.cfg,n:0});
+$('btnPlayTpl').onclick=()=>playIn($('phone'),{J:TPL.J,cfg:TPL.cfg,n:0});
+
+// ---------- bot ----------
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// chọn chỗ đặt như người chơi: ô nào khối áp sát nhiều cạnh (tường, lỗ, khối khác) nhất -> ít tạo khe vụn
+function bestPos(w,G,p){const m=G.tray.map,H=m.length,W=m[0].length,cells=w.pieceCellsFor(p);let best=null,bs=-1;
+  const blocked=(r,c)=>r<0||c<0||r>=H||c>=W||!m[r][c]||G.occ[r][c];
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){if(!w.canPlace(p,r,c))continue;const own=new Set(cells.map(([x,y])=>(r+y)*W+c+x));let sc=0;
+    for(const [x,y] of cells){const R=r+y,C=c+x;for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const rr=R+dr,cc=C+dc;if(!own.has(rr*W+cc)&&blocked(rr,cc))sc++}}
+    if(sc>bs){bs=sc;best=[r,c]}}
+  return best}
+async function botRun(J,cfg,seed){
+  const w=$('botFrame').contentWindow;while(!w.__ready)await sleep(100);
+  w.__headless=true;w.__customLevel={J,cfg,seed,n:0};await w.loadLevel(0);w.hideMasks();
+  const G=w.__xs,slots=G.tray.map.flat().filter(Boolean).length;
+  const res={magnets:0,places:0,peak:0,nearFull:0,win:false,time:0};let wasFull=false;const DT=1/60;let step=0;
+  const fam=p=>w.famOf(p.double?p.double.color:p.color);
+  while(G.state!=='win'&&G.t<1500){
+    for(let k=0;k<600&&G.state!=='win';k++){
+      w.simulate(DT);step++;
+      if(G.state==='fail'){G.state='play';G.stuckT=0;w.hideMasks()}
+      if(step%9)continue;
+      // quyết định của bot (~0.15 s một lần)
+      const occ=G.occ.flat().filter(Boolean).length;const fill=occ/slots;res.peak=Math.max(res.peak,fill);
+      if(fill>=0.85&&!wasFull){res.nearFull++;wasFull=true}else if(fill<0.7)wasFull=false;
+      const act=G.blocks.filter(b=>b.state!=='vanish');const busy=new Set(act.map(b=>w.famOf(w.curLayer(b).color)));
+      const heads=G.cols.map((c,l)=>[c[0],l]).filter(([p])=>p&&p.ice<=0);
+      const good=heads.filter(([p])=>w.hasFam(fam(p),20)&&!busy.has(fam(p)));const idle=G.t-G.lastProgress;
+      // ưu tiên khối có màu đang ở đáy tranh; không đặt được thì (khi khay trống hoặc đã chờ >1 s) đặt khối bất kỳ đặt vừa
+      const depth=f=>{for(const k of [40,70,110,170,260])if(w.hasFam(f,k))return k;return 999};
+      const rest=act.length<1||idle>1?heads.filter(h=>!good.includes(h)).map(h=>[h,depth(fam(h[0]))]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):[];
+      const cand=[...good,...rest];let done=false; // khối dự phòng: màu nằm gần đáy nhất trước
+      for(const [p,l] of cand){const pos=bestPos(w,G,p);if(pos){w.placePiece(p,pos[0],pos[1],l);done=true;res.places++;break}}
+      // bí thật = không khối đầu làn nào đặt vừa khay và không còn gì đang hút (điều kiện thua của game), khi đó mới dùng nam châm
+      if(!done&&idle>0.6&&!G.emitters.length&&!heads.some(([p])=>w.anyFit(p))){const b=act.find(b=>b.state==='active'&&!(b.waitLand>0));if(b){w.useMagnetOn(b);res.magnets++}}
+    }
+    await sleep(0);
+  }
+  res.win=G.state==='win';res.time=G.t;w.__headless=false;return res}
+function summarize(rs){const a=k=>rs.reduce((s,r)=>s+(typeof r[k]==='boolean'?+r[k]:r[k]),0)/rs.length;
+  const mm=a('magnets'),sd=Math.sqrt(rs.reduce((s,r)=>s+(r.magnets-mm)**2,0)/Math.max(1,rs.length-1));
+  return{se:sd/Math.sqrt(rs.length),n:rs.length,noItem:rs.filter(r=>r.magnets===0).length/rs.length,magnets:a('magnets'),nearFull:a('nearFull'),peak:a('peak'),time:a('time'),places:a('places'),win:a('win')}}
+async function compare(runs,levelObj,label){
+  const seeds=Array.from({length:runs},(_,i)=>(0x9E3779B9*(i+1))>>>0);const A=[],B=[];const total=runs*2;let done=0;
+  for(const s of seeds){A.push(await botRun(TPL.J,TPL.cfg,s));done++;$('prog').style.width=(done/total*100)+'%';
+    B.push(await botRun(levelObj.level,levelObj.cfg,s));done++;$('prog').style.width=(done/total*100)+'%';
+    log(`${label||''} seed ${done/2}/${runs}: khuôn ${A.at(-1).magnets} lần bí, mới ${B.at(-1).magnets} lần bí`)}
+  return{A:summarize(A),B:summarize(B)}}
+// độ lệch số lần bí tính theo sai số chuẩn (ván bot dao động mạnh theo thứ tự hàng chờ): |z|<2 coi như chưa thấy khác biệt
+const zOf=(A,B)=>(B.magnets-A.magnets)/Math.max(.35,Math.hypot(A.se,B.se));
+function score(A,B){return Math.abs(zOf(A,B))/2*.7+Math.abs(B.time-A.time)/A.time*.3}
+function showResult({A,B}){
+  const row=(name,a,b,fmt,tol)=>{const d=a?((b-a)/Math.abs(a)*100):(b?100:0);const cls=Math.abs(d)<=tol?'ok':Math.abs(d)<=tol*2?'warn':'bad';
+    return`<tr><td>${name}</td><td class="num">${fmt(a)}</td><td class="num">${fmt(b)}</td><td class="num ${cls}">${d>0?'+':''}${d.toFixed(0)}%</td></tr>`};
+  const pct=v=>(v*100).toFixed(0)+'%',f1=v=>v.toFixed(1),sec=v=>Math.round(v)+' s';
+  const s=score(A,B);
+  const z=zOf(A,B);
+  const verdict=Math.abs(z)<2&&Math.abs(B.time-A.time)/A.time<.2?`<b class="ok">Độ khó tương đương màn khuôn</b> (chênh số lần bí ${(B.magnets-A.magnets).toFixed(1)} ± ${(2*Math.hypot(A.se,B.se)).toFixed(1)}, nằm trong dao động ngẫu nhiên). Muốn chắc hơn thì tăng số ván.`:
+    (z>0?'<b class="bad">Màn mới KHÓ hơn khuôn.</b> Thử: tăng "Làm mượt", chọn ảnh mảng màu to hơn, hoặc dùng khuôn ít khối hơn.':'<b class="warn">Màn mới DỄ hơn khuôn.</b> Thử: giảm "Làm mượt", hoặc dùng khuôn nhiều khối hơn (màn khó).');
+  $('botRes').innerHTML=`<table><tr><th>Chỉ số (trung bình ${A.n} ván)</th><th>Khuôn</th><th>Màn mới</th><th>Lệch</th></tr>
+    ${row('Ván không cần vật phẩm',A.noItem,B.noItem,pct,15)}
+    ${row('Số lần bí (cần nam châm)',A.magnets,B.magnets,v=>v.toFixed(1),15)}
+    ${row('Số lần khay ≥ 85% đầy',A.nearFull,B.nearFull,f1,20)}
+    ${row('Khay đầy nhất',A.peak,B.peak,pct,10)}
+    ${row('Số lần đặt khối',A.places,B.places,f1,10)}
+    ${row('Thời gian chơi (giờ game)',A.time,B.time,sec,15)}
+  </table><div style="margin-top:8px">${verdict} <span class="hint">(chênh ${(B.magnets-A.magnets).toFixed(1)} lần bí, gấp ${Math.abs(z/2).toFixed(1)} lần mức dao động ngẫu nhiên)</span></div>`}
+let busy=false;
+async function runBot(){if(busy)return;busy=true;setBtns(true);
+  try{const t0=performance.now();const r=await compare(+$('runs').value||10,CUR);showResult(r);CUR.diff=r;log(`Kiểm xong trong ${((performance.now()-t0)/1000).toFixed(0)} s`)}
+  catch(e){log('Lỗi bot: '+e.message);console.error(e)}busy=false;setBtns(false)}
+async function tune(){if(busy)return;busy=true;setBtns(true);
+  try{const runs=Math.max(3,Math.min(6,+$('runs').value||4));let best=null;const base=+$('smooth').value;
+    const tries=[[SPLIT_SEED,base],[(Math.random()*2**32)>>>0,base],[(Math.random()*2**32)>>>0,Math.min(4,base+1)],[(Math.random()*2**32)>>>0,Math.max(0,base-1)]];
+    for(const [i,[seed,sm]] of tries.entries()){SPLIT_SEED=seed;$('smooth').value=sm;$('smV').textContent=sm;generate();
+      const r=await compare(runs,CUR,`thử ${i+1}/4`);const s=score(r.A,r.B);log(`Phương án ${i+1}: điểm lệch ${s.toFixed(2)}`);
+      if(!best||s<best.s)best={s,seed,sm,r}}
+    SPLIT_SEED=best.seed;$('smooth').value=best.sm;$('smV').textContent=best.sm;generate();showResult(best.r);log(`Chọn phương án điểm lệch ${best.s.toFixed(2)}`)}
+  catch(e){log('Lỗi tự chỉnh: '+e.message);console.error(e)}busy=false;setBtns(false)}
+function setBtns(b){['btnBot','btnTune','btnGen','btnReseed','btnSave'].forEach(k=>$(k).disabled=b||(!CUR&&k!=='btnGen'))}
+
+// ---------- sự kiện ----------
+$('fMain').onchange=async e=>{if(!e.target.files[0])return;IMG_MAIN=await loadImg(e.target.files[0]);generate()};
+$('fSub').onchange=async e=>{IMG_SUB=e.target.files[0]?await loadImg(e.target.files[0]):null;generate()};
+$('smooth').oninput=e=>{$('smV').textContent=e.target.value};$('smooth').onchange=generate;
+$('tpl').onchange=loadTemplate;
+document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{$('tpl').value=b.dataset.tpl;loadTemplate()});
+['c0','c1','c2'].forEach(k=>$(k).onchange=generate);$('newHoles').onchange=generate;
+$('btnGen').onclick=()=>{if(!IMG_MAIN){alert('Chọn ảnh tranh chính trước.');return}generate()};
+$('btnReseed').onclick=()=>{SPLIT_SEED=(Math.random()*2**32)>>>0;generate()};
+$('btnSave').onclick=save;$('btnDl').onclick=download;$('btnBot').onclick=runBot;$('btnTune').onclick=tune;
+window.__tool={generate,botRun,compare,get CUR(){return CUR},get TPL(){return TPL},loadImgFromURL:async u=>{IMG_MAIN=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});generate()}};
+boot().catch(e=>{log('Lỗi khởi động: '+e.message);console.error(e)});
+</script>
+</body>
+</html>
