@@ -66,6 +66,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <label>Làm mượt mảng màu: <b id="smV">2</b></label>
     <input type="range" id="smooth" min="0" max="4" value="2">
     <div class="hint">Gom đốm màu vụn vào mảng lớn. Đốm vụn làm màn khó bất thường.</div>
+    <label>Trộn chuyển màu: <b id="blV">5</b></label>
+    <input type="range" id="blend" min="0" max="10" value="5">
+    <div class="hint">Chỗ màu nằm giữa 2 họ (cam giữa đỏ–vàng, vàng chanh giữa vàng–xanh) được rắc hạt 2 họ theo đúng tỉ lệ màu ảnh, nên nhìn xa thấy dải chuyển liền như ảnh thật. Càng cao càng sát ảnh nhưng cát càng xen kẽ (độ vụn tăng). 0 = mỗi vùng một họ màu gọn.</div>
   </section>
   <section>
     <h2>2. Màn khuôn</h2>
@@ -185,6 +188,115 @@ function quantize(rgb,W,H,fixedFams,maxFams,smooth,pool=FAMS){
   for(let i=0;i<N;i++)if(famOf(ids[i])!==fam[i])ids[i]=per[fam[i]](rgb[i*4],rgb[i*4+1],rgb[i*4+2]);
   const used=[...new Set(fam)];return{ids,fams:fams.filter(f=>used.includes(f))}}
 
+// lượng tử hoá theo dải sắc độ: chọn họ theo SẮC (hue), chọn sắc độ theo ĐỘ SÁNG
+// (giữ chuyển sáng-tối mượt như tranh gốc thay vì lấy màu gần nhất bị vỡ mảng)
+const RAMP={};
+function ramp(f){if(RAMP[f])return RAMP[f];
+  const hs=SH[f]?SH[f].map((h,i)=>({id:f*100+i,rgb:hex2rgb('#'+h)})):[{id:f,rgb:hex2rgb(COLORS[f-1])}];
+  const sh=hs.map(s=>{const [L,a,b]=lab(s.rgb);return{id:s.id,L,a,b,C:Math.hypot(a,b)}});
+  let sa=0,sb=0;for(const s of sh){sa+=s.a;sb+=s.b}
+  const Ls=sh.map(s=>s.L);
+  // độ đậm nhỏ nhất của họ ở từng mức sáng: điểm gần xám nên vào họ có sắc độ nhạt (kem) chứ không vào họ chói
+  const minC=new Float32Array(101);for(let l=0;l<=100;l++){let m=1e9;for(const s of sh)if(Math.abs(s.L-l)<=10)m=Math.min(m,s.C);if(m>=1e9){let bd=1e9;for(const s of sh){const d=Math.abs(s.L-l);if(d<bd){bd=d;m=s.C}}}minC[l]=m}
+  return RAMP[f]={sh,minC,hue:Math.atan2(sb,sa),Lmin:Math.min(...Ls),Lmax:Math.max(...Ls)}}
+function quantizeTone(rgb,W,H,fixedFams,maxFams,smooth,pool=FAMS_MAIN){
+  const N=W*H,Lb=new Float32Array(N),Cb=new Float32Array(N),Hb=new Float32Array(N);
+  // làm mờ nhẹ 3x3 cho bớt nhiễu hạt của ảnh trước khi đổi màu
+  const bl=new Float32Array(N*3);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let r=0,g=0,b=0,n=0;
+    for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++){const j=(yy*W+xx)*4,w=(yy===y&&xx===x)?4:1;r+=rgb[j]*w;g+=rgb[j+1]*w;b+=rgb[j+2]*w;n+=w}
+    const i=y*W+x;bl[i*3]=r/n;bl[i*3+1]=g/n;bl[i*3+2]=b/n}
+  const Ab=new Float32Array(N),Bb=new Float32Array(N);
+  for(let i=0;i<N;i++){const [L,a,b]=lab([bl[i*3],bl[i*3+1],bl[i*3+2]]);Lb[i]=L;Ab[i]=a;Bb[i]=b;Cb[i]=Math.hypot(a,b)}
+  // chọn HỌ màu theo vùng (mờ rộng ~7px) để màu lưng chừng như da người không lấm tấm 2 họ
+  const box=(src,r)=>{const t=new Float32Array(N),o=new Float32Array(N);
+    for(let y=0;y<H;y++){let s=0,n=0;for(let x=-r;x<W+r;x++){if(x+r<W){s+=src[y*W+x+r];n++}if(x-r-1>=0){s-=src[y*W+x-r-1];n--}if(x>=0&&x<W)t[y*W+x]=s/n}}
+    for(let x=0;x<W;x++){let s=0,n=0;for(let y=-r;y<H+r;y++){if(y+r<H){s+=t[(y+r)*W+x];n++}if(y-r-1>=0){s-=t[(y-r-1)*W+x];n--}if(y>=0&&y<H)o[y*W+x]=s/n}}return o};
+  const LF=box(Lb,3),AF=box(Ab,3),BF=box(Bb,3),CF=new Float32Array(N);
+  for(let i=0;i<N;i++){Hb[i]=Math.atan2(BF[i],AF[i]);CF[i]=Math.hypot(AF[i],BF[i])}
+  const famCost=(i,f)=>{const R=ramp(f);let dh=Math.abs(Hb[i]-R.hue);if(dh>Math.PI)dh=2*Math.PI-dh;
+    const cw=Math.min(CF[i],Cb[i],35)/35,L=LF[i];const lo=Math.max(0,R.Lmin-L),hi=Math.max(0,L-R.Lmax);
+    return cw*(dh/Math.PI)**2*4+((lo+hi)/40)**2+(1-cw)*Math.max(0,R.minC[Math.round(Math.min(100,Math.max(0,Lb[i])))]-Cb[i])/120};
+  const assign=fs=>{const fam=new Uint8Array(N);for(let i=0;i<N;i++){let bf=fs[0],bc=1e9;for(const f of fs){const c=famCost(i,f);if(c<bc){bc=c;bf=f}}fam[i]=bf}return fam};
+  let fams;
+  if(fixedFams&&fixedFams.length)fams=fixedFams.slice();
+  else{const fam=assign(pool),w={};for(let i=0;i<N;i++)w[fam[i]]=(w[fam[i]]||0)+.25+Math.min(CF[i],35)/35;
+    fams=Object.keys(w).map(Number).sort((a,b)=>w[b]-w[a]).slice(0,maxFams)}
+  const fam=assign(fams);
+  // lọc đa số theo họ màu để gom đốm vụn
+  for(let pass=0;pass<(smooth?2:0);pass++){const out=new Uint8Array(N),r=smooth;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=new Uint32Array(12);
+      for(let yy=Math.max(0,y-r);yy<=Math.min(H-1,y+r);yy++)for(let xx=Math.max(0,x-r);xx<=Math.min(W-1,x+r);xx++)c[fam[yy*W+xx]]++;
+      let bf=fam[y*W+x],bc=c[bf];for(const f of fams)if(c[f]>bc){bc=c[f];bf=f}out[y*W+x]=bf}
+    fam.set(out)}
+  // gộp đảo màu nhỏ (vài chục–vài trăm hạt lạc họ giữa một vùng khác) vào vùng bao quanh
+  if(smooth){const MIN=40+50*smooth,seen=new Uint8Array(N),st=new Int32Array(N),comp=new Int32Array(N),nb=new Int32Array(16);
+    for(let s0=0;s0<N;s0++){if(seen[s0])continue;const f=fam[s0];let sp=0,n=0;st[sp++]=s0;seen[s0]=1;nb.fill(0);
+      while(sp){const i=st[--sp];comp[n++]=i;const x=i%W;
+        const t=j=>{if(fam[j]===f){if(!seen[j]){seen[j]=1;st[sp++]=j}}else nb[fam[j]]++};
+        if(x>0)t(i-1);if(x<W-1)t(i+1);if(i>=W)t(i-W);if(i<N-W)t(i+W)}
+      if(n<MIN){let bf=0,bc=0;for(let g=0;g<16;g++)if(nb[g]>bc){bc=nb[g];bf=g}if(bf)for(let k=0;k<n;k++)fam[comp[k]]=bf}}}
+  // màu nằm giữa 2 họ (cam giữa đỏ–vàng, vàng chanh giữa vàng–xanh lá...): rắc hạt 2 họ theo tỉ lệ
+  // độ gần của sắc màu -> mắt thấy dải chuyển liên tục như tranh vẽ, vùng sắc rõ ràng vẫn giữ một họ
+  const ign=(x,y)=>{const v=52.9829189*((.06711056*x+.00583715*y)%1);return v-Math.floor(v)};
+  const BV=+(document.getElementById('blend')?.value??5),BT=window.BLEND_T??(BV>0?.06:0);
+  const DS=window.DITHER_S??1,alt=new Uint8Array(N),base=fam.slice();
+  if(fams.length>1&&BT>0){const old=fam.slice();
+    for(let i=0;i<N;i++){const f0=old[i],c0=famCost(i,f0);let f1=0,c1=1e9;for(const f of fams)if(f!==f0){const c=famCost(i,f);if(c<c1){c1=c;f1=f}}
+      const sat=Math.min(1,Math.max(0,(Math.min(CF[i],Cb[i])-22)/20)),p=sat/(1+Math.exp((c1-c0)/BT));if(p>(window.ALT_P??.3*Math.pow(.72,BV)))alt[i]=f1;if(!DS&&p>.02&&ign((i%W)>>1,((i/W)|0)>>1)<p)fam[i]=f1}}
+  // mỗi họ: kéo dải sáng của ảnh vào dải sáng của họ (chỉ nén khi ảnh vượt dải)
+  const ids=new Uint16Array(N);
+  for(const f of fams){const R=ramp(f),Ls=[];for(let i=0;i<N;i++)if(fam[i]===f)Ls.push(Lb[i]);if(!Ls.length)continue;
+    Ls.sort((a,b)=>a-b);const p2=Ls[Math.floor(Ls.length*.02)],p98=Ls[Math.floor(Ls.length*.98)];
+    const a0=Math.min(p2,R.Lmin),a1=Math.max(p98,R.Lmax),k=(R.Lmax-R.Lmin)/Math.max(1e-3,a1-a0);
+    const cMax=Math.max(...R.sh.map(s=>s.C));
+    for(let i=0;i<N;i++)if(fam[i]===f){
+      // nhiễu nhẹ (interleaved gradient noise) để dải chuyển không bị thành bậc
+      const bay=ign(i%W+17,((i/W)|0)+31)-.5;
+      const L=R.Lmin+(Math.min(Math.max(Lb[i],a0),a1)-a0)*k+bay*1.2,C=Math.min(Cb[i]*1.6,cMax);
+      let best=R.sh[0],bd=1e18;for(const s of R.sh){const d=(L-s.L)**2+.5*(C-s.C)**2;if(d<bd){bd=d;best=s}}ids[i]=best.id}}
+  if(DS>0){
+    // điểm sát mép 2 vùng (viền lá, viền quả với nền): cho chọn cả họ của vùng bên cạnh -> không bị viền màu lạ
+    const edge=new Uint8Array(N);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(alt[i])continue;
+      for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++){const g=base[yy*W+xx];if(g!==base[i]){alt[i]=g;edge[i]=1;break}}}
+    const raw=new Float32Array(N*3);for(let i=0;i<N;i++){raw[i*3]=rgb[i*4];raw[i*3+1]=rgb[i*4+1];raw[i*3+2]=rgb[i*4+2]}
+    const r=ditherFS(raw,W,H,base,alt,DS,edge);ids.set(r.ids);fam.set(r.fam)}
+  const used=[...new Set(fam)];return{ids,fams:fams.filter(f=>used.includes(f))}}
+// rắc hạt khuếch tán sai số (Floyd–Steinberg) trong Lab trên toàn bộ sắc độ của các họ đã chọn:
+// màu trung bình từng vùng sát ảnh thật (cam = hạt đỏ + vàng, vàng chanh = vàng + xanh...)
+// mỗi điểm chỉ chọn trong họ của nó + họ bên cạnh khi màu thật sự nằm giữa 2 họ (alt) -> không vụn lan ra nền/lá
+function ditherFS(bl,W,H,base,alt,strength,edge){const N=W*H,PF={};
+  const pal=f=>PF[f]||(PF[f]=ramp(f).sh.map(s=>({id:s.id,f,L:s.L,a:s.a,b:s.b,C:s.C})));
+  const E=new Float32Array(N*3);for(let i=0;i<N;i++){const [L,a,b]=lab([bl[i*3],bl[i*3+1],bl[i*3+2]]);E[i*3]=L;E[i*3+1]=a;E[i*3+2]=b}
+  // làm nét độ sáng (unsharp mask) để giữ chi tiết gân lá, vân quả
+  {const Lb=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){let s=0,n=0;
+      for(let yy=Math.max(0,y-1);yy<=Math.min(H-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(W-1,x+1);xx++){s+=E[(yy*W+xx)*3];n++}Lb[y*W+x]=s/n}
+    for(let i=0;i<N;i++)E[i*3]=Math.min(100,Math.max(0,E[i*3]+.6*(E[i*3]-Lb[i])))}
+  // nén dải sáng của từng vùng vào dải sáng của họ màu vùng đó (da sáng hơn sắc độ sáng nhất của họ đỏ...)
+  // -> không còn sai số sáng không bù được, không kéo hạt họ khác lốm đốm vào
+  const LO=new Float32Array(N);for(let i=0;i<N;i++)LO[i]=E[i*3];const MP={};
+  const mapF=(f,l)=>{const m=MP[f];if(!m)return l;return m.Lmin+(Math.min(Math.max(l,m.a0),m.a1)-m.a0)*m.k};
+  {const by={};for(let i=0;i<N;i++)(by[base[i]]||(by[base[i]]=[])).push(i);
+    for(const f in by){const R=ramp(+f),idx=by[f],Ls=idx.map(i=>E[i*3]).sort((a,b)=>a-b);
+      const p2=Ls[Math.floor(Ls.length*.02)],p98=Ls[Math.floor(Ls.length*.98)];
+      const a0=Math.min(p2,R.Lmin),a1=Math.max(p98,R.Lmax),k=(R.Lmax-R.Lmin)/Math.max(1e-3,a1-a0);MP[f]={a0,a1,k,Lmin:R.Lmin};
+      for(const i of idx)if(!(edge&&edge[i]))E[i*3]=mapF(+f,E[i*3])}}
+  const ids=new Uint16Array(N),fam=new Uint8Array(N),CL=10,cl=v=>v>CL?CL:v<-CL?-CL:v,LW=8;
+  const T=new Float32Array(N*3);T.set(E);
+  for(let y=0;y<H;y++){const rev=y&1;for(let k=0;k<W;k++){const x=rev?W-1-k:k,i=y*W+x,L=T[i*3],a=T[i*3+1],b=T[i*3+2],L0=E[i*3];
+    // chỉ chọn sắc độ có độ sáng gần độ sáng thật của điểm (±LW): không bao giờ rắc hạt trắng/kem vào giữa quả
+    let best=null,bd=1e18,bsh=0;const scan=(P,lim,noPale,sh)=>{const Lt=L+sh,Lw=L0+sh;for(const p of P){if(lim&&Math.abs(p.L-Lw)>LW)continue;if(noPale&&p.C<30)continue;const d=(Lt-p.L)**2+.35*((a-p.a)**2+(b-p.b)**2);if(d<bd){bd=d;best=p;bsh=sh}}};
+    // họ bên cạnh: lấy theo dải sáng của chính họ đó (cam = đỏ sáng vừa + vàng tươi, không ra vàng sẫm nâu)
+    // và không được góp hạt gần trắng (kem) vào giữa vật
+    const lim=!(edge&&edge[i]);scan(pal(base[i]),lim,0,0);if(alt[i])scan(pal(alt[i]),lim,lim,lim?mapF(alt[i],LO[i])-L0:0);
+    if(!best){scan(pal(base[i]),0,0,0)}
+    ids[i]=best.id;fam[i]=best.f;
+    const eL=cl(L+bsh-best.L)*strength,ea=cl(a-best.a)*strength*(alt[i]?1:.3),eb=cl(b-best.b)*strength*(alt[i]?1:.3),dx=rev?-1:1;
+    const add=(xx,yy,w)=>{if(xx<0||xx>=W||yy>=H)return;const j=(yy*W+xx)*3;T[j]+=eL*w;T[j+1]+=ea*w;T[j+2]+=eb*w};
+    add(x+dx,y,7/16);add(x-dx,y+1,3/16);add(x,y+1,5/16);add(x+dx,y+1,1/16)}}
+  return{ids,fam}}
+
 // ---------- mã hoá tranh (ngược với decodeMap của game) ----------
 function encodeMap(data,W,H){
   const pal=[...new Set(data)].sort((a,b)=>a-b),idx=new Map(pal.map((v,i)=>[v,i]));
@@ -258,7 +370,7 @@ function generate(){
   const data=new Uint16Array(W*H);
   // tranh chính
   const fixed=['c0','c1','c2'].map(k=>+$(k).value).filter(Boolean);
-  const qm=quantize(imageRGB(IMG_MAIN,W,300),W,300,fixed.length===3?fixed:null,3,sm,FAMS_MAIN);
+  const qm=quantizeTone(imageRGB(IMG_MAIN,W,300),W,300,fixed.length===3?fixed:null,3,sm,FAMS_MAIN);
   for(let r=0;r<300;r++)for(let x=0;x<W;x++)data[(299-r)*W+x]=qm.ids[r*W+x];
   // tranh phụ
   const nb=[];
@@ -325,7 +437,7 @@ function checkLevel(){const {level,data,W,H}=CUR;const issues=[],oks=[];
   let diff=0,tot=0;for(let y=0;y<299;y++)for(let x=0;x<W-1;x++){const a=famOf(data[y*W+x]);if(a!==famOf(data[y*W+x+1]))diff++;if(a!==famOf(data[(y+1)*W+x]))diff++;tot+=2}
   const frag=diff/tot*100;CUR.frag=frag;
   const tf=TPL.frag??(TPL.frag=(()=>{const d=TPL.pic.data;let df=0,t=0;for(let y=0;y<299;y++)for(let x=0;x<W-1;x++){const a=famOf(d[y*W+x]);if(a!==famOf(d[y*W+x+1]))df++;if(a!==famOf(d[(y+1)*W+x]))df++;t+=2}return df/t*100})());
-  (frag>tf*1.8+0.5?issues:oks).push(`Độ vụn tranh chính: ${frag.toFixed(2)}% (khuôn ${tf.toFixed(2)}%)`);
+  (frag>Math.max(10,tf*1.8+0.5)?issues:oks).push(`Độ vụn tranh chính: ${frag.toFixed(2)}% (khuôn ${tf.toFixed(2)}%; 500 màn gốc: phần lớn 1–6%, cao nhất ~10.6%)${frag>Math.max(10,tf*1.8+0.5)?' – cao hơn tranh gốc: chạy bot kiểm độ khó, nếu khó hơn khuôn thì giảm "Trộn chuyển màu"':''}`);
   // độ phủ màu: mỗi cửa sổ 20 hàng (đúng vùng khối được hút) có đủ các màu của tranh chính không. Màu nằm dồn một chỗ (vd. viền ảnh ở đáy) làm khối chờ lâu -> khó hơn
   const cov=d=>{const fs=new Set();for(let i=0;i<300*W;i++)fs.add(famOf(d[i]));let sum=0,n=0;for(let y=0;y<=280;y+=10){const seen=new Set();for(let yy=y;yy<y+20;yy++)for(let x=0;x<W;x++)seen.add(famOf(d[yy*W+x]));sum+=seen.size/fs.size;n++}return sum/n*100};
   const cv=cov(data),tc=TPL.cov??(TPL.cov=cov(TPL.pic.data));
@@ -450,7 +562,7 @@ $('clrSub').onclick=()=>{IMG_SUB=null;$('tSub').style.display='none';$('clrSub')
 document.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));if(it){e.preventDefault();setImage('main',it.getAsFile())}});
 window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault()); // thả trượt ra ngoài ô không mở ảnh đè trang
 $('btnPack').onclick=()=>$('fPack').click();$('fPack').onchange=e=>{if(e.target.files[0])openPack(e.target.files[0]);e.target.value=''};
-$('smooth').oninput=e=>{$('smV').textContent=e.target.value};$('smooth').onchange=generate;
+$('smooth').oninput=e=>{$('smV').textContent=e.target.value};$('smooth').onchange=generate;$('blend').oninput=e=>{$('blV').textContent=e.target.value};$('blend').onchange=generate;
 $('tpl').onchange=loadTemplate;
 document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{$('tpl').value=b.dataset.tpl;loadTemplate()});
 ['c0','c1','c2'].forEach(k=>$(k).onchange=generate);$('newHoles').onchange=generate;
