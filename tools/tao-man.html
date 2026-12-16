@@ -50,6 +50,12 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .drop.over{border-color:#a69dff;background:#2c2678}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
 .drop .thumb{display:none;max-height:90px;max-width:100%;margin:8px auto 0;border-radius:6px}
+#cropBox{display:none;margin-top:10px}
+#cropWrap{position:relative;width:100%;max-width:300px;aspect-ratio:1;margin:0 auto;border-radius:8px;overflow:hidden;background:#fff;touch-action:none;cursor:grab;box-shadow:0 0 0 2px #a69dff}
+#cropWrap.drag{cursor:grabbing}
+#cropCv{width:100%;height:100%;display:block}
+#cropWrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff3,#fff3) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff3,#fff3) 66.66% 0/1px 100% no-repeat,linear-gradient(#fff3,#fff3) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff3,#fff3) 0 66.66%/100% 1px no-repeat}
+.cropRow{display:flex;align-items:center;gap:8px;margin-top:8px}.cropRow input[type=range]{flex:1}
 </style>
 </head>
 <body>
@@ -60,6 +66,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
     <h2>1. Ảnh</h2>
     <label>Tranh chính (vuông, người chơi thấy đầu tiên)</label>
     <div class="drop" id="dMain"><input type="file" id="fMain" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif,.svg,.tif,.tiff,.jpg,.jpeg,.png,.jfif,.ico"><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chọn · dán ảnh bằng Ctrl/⌘+V</span><img class="thumb" id="tMain" alt=""></div>
+    <div id="cropBox">
+      <div id="cropWrap"><canvas id="cropCv" width="600" height="600"></canvas></div>
+      <div class="cropRow"><span>Thu phóng</span><input type="range" id="cropZ" min="0.5" max="4" step="0.01" value="1"><b id="cropZV">100%</b><button class="gray" id="cropReset" type="button">Căn giữa</button></div>
+      <div class="hint">Khung vuông này là đúng phần ảnh vào game. Kéo ảnh để dịch, lăn chuột / chụm 2 ngón / thanh trượt để phóng to thu nhỏ. Thu nhỏ dưới 100% thì phần thừa là nền trắng.</div>
+    </div>
     <label>Tranh phụ phía trên (tuỳ chọn)</label>
     <div class="drop" id="dSub"><input type="file" id="fSub" accept="image/*,.heic,.heif,.avif,.webp,.bmp,.gif,.svg,.tif,.tiff,.jpg,.jpeg,.png,.jfif,.ico"><b>Kéo thả ảnh vào đây</b><span>hoặc bấm để chọn</span><img class="thumb" id="tSub" alt=""></div><div class="btns" style="margin-top:6px"><button class="gray" id="clrSub" style="display:none">Bỏ tranh phụ</button></div>
     <div class="hint">Nhận JPG, PNG, WebP, GIF, BMP, SVG, AVIF; ảnh HEIC của iPhone mở được trên Safari. Bỏ trống tranh phụ: giữ nguyên phần tranh phụ và các khối phía trên của màn khuôn (độ khó phần đó giống hệt khuôn).</div>
@@ -171,9 +182,17 @@ function nearestMaker(fams){const P=PAL.filter(p=>fams.includes(p.f));const cach
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 // ---------- ảnh -> điểm ảnh 300 x rows (hàng 0 = trên cùng của ảnh) ----------
-function imageRGB(img,W,H){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;
-  x.imageSmoothingQuality='high';x.drawImage(img,(W-w)/2,(H-h)/2,w,h);return x.getImageData(0,0,W,H).data}
+function imageRGB(img,W,H,crop){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.imageSmoothingQuality='high';
+  if(crop){drawCrop(x,img,W,crop)}
+  else{const s=Math.max(W/img.width,H/img.height),w=img.width*s,h=img.height*s;x.drawImage(img,(W-w)/2,(H-h)/2,w,h)}
+  return x.getImageData(0,0,W,H).data}
+// khung cắt ảnh chính: tâm (cx,cy) theo điểm ảnh gốc, z=1 là vừa khít cạnh ngắn
+let CROP=null;
+const cropSide=(img,z)=>Math.min(img.width,img.height)/z;
+function clampCrop(img,c){const S=cropSide(img,c.z),cl=(v,a,b)=>Math.min(Math.max(v,Math.min(a,b)),Math.max(a,b));
+  c.cx=cl(c.cx,S/2,img.width-S/2);c.cy=cl(c.cy,S/2,img.height-S/2);return c}
+function drawCrop(x,img,D,c){const S=cropSide(img,c.z),k=D/S;x.drawImage(img,D/2-c.cx*k,D/2-c.cy*k,img.width*k,img.height*k)}
 // lượng tử hoá một vùng: trả về id (hàng 0 = trên cùng) + họ màu được dùng
 function quantize(rgb,W,H,fixedFams,maxFams,smooth,pool=FAMS){
   const N=W*H,anyN=nearestMaker(pool),ids=new Uint16Array(N),cnt={};
@@ -243,13 +262,19 @@ function quantizeTone(rgb,W,H,fixedFams,maxFams,smooth,pool=FAMS_MAIN){
   else{// chọn bộ họ màu tái tạo ảnh sát nhất (tính cả màu trộn được từ 2 họ), lấy mẫu thưa cho nhanh
     for(const f of pool)famCostArr(f);
     const pick=K=>{const combos=[],rec=(st,cur)=>{if(cur.length===K){combos.push(cur.slice());return}for(let k=st;k<pool.length;k++){cur.push(pool[k]);rec(k+1,cur);cur.pop()}};rec(0,[]);
-      let bestE=1e18,best=null;
-      for(const cb of combos){let e=0;
-        for(let y=1;y<H;y+=3)for(let x=1;x<W;x+=3){const i=y*W+x;let m=1e9;
-          for(const f of cb)m=Math.min(m,DIST[f][i]);
-          for(let u=0;u<cb.length;u++)for(let v=u+1;v<cb.length;v++)m=Math.min(m,segDist(i,cb[u],cb[v])+3);
+      const ranked=[];
+      for(const cb of combos){let e=0,ns=0;const use=new Float32Array(16);
+        for(let y=1;y<H;y+=3)for(let x=1;x<W;x+=3){const i=y*W+x;let m=1e9,uf=[];ns++;
+          for(const f of cb)if(DIST[f][i]<m){m=DIST[f][i];uf=[f]}
+          if(Math.min(Cb[i],CF[i])>=12)// giống lúc tô: điểm trắng/xám không được trộn 2 họ
+          for(let u=0;u<cb.length;u++)for(let v=u+1;v<cb.length;v++){const d=segDist(i,cb[u],cb[v])+3;if(d<m){m=d;uf=[cb[u],cb[v]]}}
+          for(const f of uf)use[f]+=1/uf.length;
           e+=Math.min(m,60)*(.5+Math.min(Cb[i],35)/35)}
-        if(e<bestE){bestE=e;best=cb}}return best};
+        ranked.push([e,cb])}
+      ranked.sort((a,b)=>a[0]-b[0]);
+      // trong các bộ gần tốt nhất (sai lệch <=15%), lấy bộ mà khi chia màu thật họ nào cũng phủ >=3% tranh (họ quá ít sẽ thành khối gần như rỗng)
+      for(const [e,cb] of ranked){if(e>ranked[0][0]*1.15)break;const t=assign(cb),c={};for(let i=0;i<N;i++)c[t[i]]=(c[t[i]]||0)+1;if(cb.every(f=>(c[f]||0)>=N*.03))return cb}
+      return ranked[0][1]};
     // nhiều hơn 3 họ: họ nào chỉ phủ <4% tranh sẽ thành khối gần như không có cát -> bớt 1 họ, chọn lại bộ tốt nhất
     for(let K=Math.min(maxFams,pool.length);K>=3;K--){fams=pick(K);if(K===3||window.NO_DROP)break;
       const t=assign(fams),c={};for(let i=0;i<N;i++)c[t[i]]=(c[t[i]]||0)+1;if(fams.every(f=>(c[f]||0)>=N*.04))break}}
@@ -392,7 +417,7 @@ async function loadImg(file){
   return await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>res(im);
     im.onerror=()=>rej(Error(/\.(heic|heif)$/i.test(file.name)||/hei[cf]/i.test(file.type)?'trình duyệt này không đọc được ảnh HEIC của iPhone. Mở công cụ bằng Safari, hoặc đổi ảnh sang JPG/PNG':/\.tiff?$/i.test(file.name)?'trình duyệt này không đọc được TIFF. Dùng Safari hoặc đổi sang JPG/PNG':'không đọc được ảnh này'));im.src=u})}
 async function setImage(which,file){
-  try{const im=await loadImg(file);if(which==='main')IMG_MAIN=im;else IMG_SUB=im;
+  try{const im=await loadImg(file);if(which==='main'){IMG_MAIN=im;resetCrop()}else IMG_SUB=im;
     const t=$(which==='main'?'tMain':'tSub');t.src=URL.createObjectURL(file);t.style.display='block';
     if(which==='sub')$('clrSub').style.display='';
     log(`Đã nạp ảnh ${file.name||'dán từ bộ nhớ'} (${im.width}×${im.height})`);generate()}
@@ -411,7 +436,7 @@ function generate(){
   const data=new Uint16Array(W*H);
   // tranh chính
   const NF=+$('nFam').value||3,fixed=NF===3?['c0','c1','c2'].map(k=>+$(k).value).filter(Boolean):[];
-  const qm=quantizeTone(imageRGB(IMG_MAIN,W,300),W,300,fixed.length===3?fixed:null,NF,sm,FAMS_MAIN);
+  const qm=quantizeTone(imageRGB(IMG_MAIN,W,300,CROP),W,300,fixed.length===3?fixed:null,NF,sm,FAMS_MAIN);
   for(let r=0;r<300;r++)for(let x=0;x<W;x++)data[(299-r)*W+x]=qm.ids[r*W+x];
   // tranh phụ
   const nb=[];
@@ -610,7 +635,28 @@ document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{$('tpl').value
 $('btnGen').onclick=()=>{if(!IMG_MAIN){alert('Chọn ảnh tranh chính trước.');return}generate()};
 $('btnReseed').onclick=()=>{SPLIT_SEED=(Math.random()*2**32)>>>0;generate()};
 $('btnSave').onclick=save;$('btnDl').onclick=download;$('btnBot').onclick=runBot;$('btnTune').onclick=tune;
-window.__tool={generate,botRun,compare,get CUR(){return CUR},get TPL(){return TPL},loadImgFromURL:async u=>{IMG_MAIN=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});generate()}};
+// ---------- khung cắt ảnh chính ----------
+function drawCropView(){if(!IMG_MAIN||!CROP)return;const cv=$('cropCv'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.imageSmoothingQuality='high';drawCrop(x,IMG_MAIN,cv.width,CROP);
+  $('cropZ').value=CROP.z;$('cropZV').textContent=Math.round(CROP.z*100)+'%'}
+function resetCrop(){if(!IMG_MAIN)return;CROP={cx:IMG_MAIN.width/2,cy:IMG_MAIN.height/2,z:1};$('cropBox').style.display='block';drawCropView()}
+let cropTimer=0;const cropRegen=()=>{clearTimeout(cropTimer);cropTimer=setTimeout(generate,250)};
+function zoomCropAt(z,fx=.5,fy=.5){// giữ nguyên điểm ảnh dưới con trỏ (fx,fy: vị trí trong khung 0..1)
+  const S0=cropSide(IMG_MAIN,CROP.z),px=CROP.cx+(fx-.5)*S0,py=CROP.cy+(fy-.5)*S0;CROP.z=Math.min(4,Math.max(.5,z));
+  const S1=cropSide(IMG_MAIN,CROP.z);CROP.cx=px-(fx-.5)*S1;CROP.cy=py-(fy-.5)*S1;clampCrop(IMG_MAIN,CROP);drawCropView()}
+{const wrap=$('cropWrap'),pts=new Map();let pinch=null;
+  const rel=e=>{const r=wrap.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r.width]};
+  wrap.addEventListener('pointerdown',e=>{if(!CROP)return;wrap.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});wrap.classList.add('drag');
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:CROP.z}}});
+  wrap.addEventListener('pointermove',e=>{if(!CROP||!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),[,,cw]=rel(e);
+    if(pts.size===1){const S=cropSide(IMG_MAIN,CROP.z);CROP.cx-=(e.clientX-p.x)*S/cw;CROP.cy-=(e.clientY-p.y)*S/cw;clampCrop(IMG_MAIN,CROP);drawCropView()}
+    p.x=e.clientX;p.y=e.clientY;
+    if(pts.size===2&&pinch){const [a,b]=[...pts.values()],r=wrap.getBoundingClientRect();zoomCropAt(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,((a.x+b.x)/2-r.left)/r.width,((a.y+b.y)/2-r.top)/r.height)}});
+  const up=e=>{if(!pts.delete(e.pointerId))return;if(pts.size<2)pinch=null;if(!pts.size){wrap.classList.remove('drag');cropRegen()}};
+  wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);
+  wrap.addEventListener('wheel',e=>{if(!CROP)return;e.preventDefault();const [fx,fy]=rel(e);zoomCropAt(CROP.z*Math.exp(-e.deltaY*.0015),fx,fy);cropRegen()},{passive:false});
+  $('cropZ').oninput=e=>zoomCropAt(+e.target.value);$('cropZ').onchange=cropRegen;
+  $('cropReset').onclick=()=>{resetCrop();generate()}}
+window.__tool={generate,botRun,compare,get CUR(){return CUR},get TPL(){return TPL},loadImgFromURL:async u=>{IMG_MAIN=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u});resetCrop();generate()},get CROP(){return CROP},setCrop:c=>{CROP=clampCrop(IMG_MAIN,{...CROP,...c});drawCropView();generate()}};
 boot().catch(e=>{log('Lỗi khởi động: '+e.message);console.error(e)});
 </script>
 </body>
