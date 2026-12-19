@@ -16,13 +16,64 @@
 <style>
 @font-face{font-family:jcyt;src:url(img/jcyt600.ttf);unicode-range:U+0030-0039,U+003F,U+002B,U+002D,U+0025}
 html{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
-html,body{margin:0;height:100%;overscroll-behavior:none;background:#1d1846;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:jcyt,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
-#wrap{position:absolute;left:50%;top:50%;transform-origin:0 0}
-#cv,#gl{position:absolute;left:0;top:0}
+html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;font-family:jcyt,"SF Pro Rounded","Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:700}
+#wrap{position:absolute;left:50%;top:50%;transform-origin:0 0;
+  /* nền Flow: nửa trên xanh nhạt pha trắng có ô caro trắng mờ, nửa dưới (khay + hàng chờ) xanh dương đậm */
+  background:
+    linear-gradient(180deg,rgba(0,0,0,0) 0 690px,#2a5fc0 716px,#1d4aa3 1150px,#163b88 100%),
+    linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 700px),
+    repeating-conic-gradient(rgba(255,255,255,.13) 0 25%,rgba(255,255,255,0) 0 50%) 0 0/84px 84px,
+    linear-gradient(180deg,#a9d4ff 0,#79b4f4 420px,#5c9bea 690px,#2a5fc0 716px)}
+#cv,#gl,#bgcv{position:absolute;left:0;top:0}
 .ui{position:absolute}
-#btnSet{left:54px;top:28px;width:66px;height:67px;background:url(img/GAME_button_set.png) center/contain no-repeat;cursor:pointer}
-#lvl{left:140px;top:38px;height:46px;padding:0 22px;border-radius:23px;background:rgba(40,30,110,.55);color:#fff;font-size:30px;line-height:46px;letter-spacing:1px}
-#hard{left:300px;top:40px;height:42px;padding:0 16px;border-radius:21px;background:#ff3f40;color:#fff;font-size:24px;line-height:42px;display:none}
+/* ===== Flow UI (img/flow): HUD, booster, khung tranh, cài đặt, nhãn độ khó, tiến trình % ===== */
+.fl{--e:#191830;color:#fff;font-family:"Arial Rounded MT Bold","SF Pro Rounded","Nunito",system-ui,sans-serif;font-weight:900;
+  text-shadow:0 3px 0 var(--e),2px 0 0 var(--e),-2px 0 0 var(--e),0 2px 0 var(--e),0 -2px 0 var(--e),2px 2px 0 var(--e),-2px 2px 0 var(--e),2px -2px 0 var(--e),-2px -2px 0 var(--e),3px 3px 0 var(--e),-3px 3px 0 var(--e),3px 0 0 var(--e),-3px 0 0 var(--e)}
+#btnSet{left:18px;top:12px;width:72px;height:72px;border-radius:50%;cursor:pointer;--c1:#24479c;--c2:#4084ef;--c3:#62acff;--c5:#d9f8ff;
+  background:url(img/flow/gear.png) center 42%/52px no-repeat,radial-gradient(circle at 50% 42%,var(--c3) 0 52%,var(--c2) 70%,var(--c1) 71%);
+  box-shadow:0 0 0 3px #181a36,0 5px 0 3px #181a36,0 8px 0 4px rgba(13,13,37,.24);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+#btnSet:active{transform:scale(.935) translateY(2px);transition:transform .06s}
+#btnSet.coral{--c1:#971f2b;--c2:#e93b3a;--c3:#ff6b5d}#btnSet.plum{--c1:#65169e;--c2:#a437e5;--c3:#c56bff}
+#lvl{left:276px;top:17px;width:198px;height:57px;line-height:54px;text-align:center;font-size:32px;white-space:nowrap;overflow:hidden;background:url(img/flow/tag_blue.png) center/100% 100% no-repeat}
+#lvl.coral{background-image:url(img/flow/tag_coral.png)}#lvl.plum{background-image:url(img/flow/tag_plum.png)}
+#hard{display:none!important}
+#meter{--k:0;left:573px;top:21px;width:152px;height:49px;border-radius:15px;overflow:visible;pointer-events:none;box-shadow:0 3px 0 #696e86;
+  /* phần đã hút: dải xanh lá chạy từ trái sang theo % (vệt sáng phía trên), phần còn lại nền tối */
+  background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 45%) 0 0/calc(40px + 112px*var(--k)) 100% no-repeat,
+    linear-gradient(#6dea50,#3ac642 55%,#21ae46) 0 0/calc(40px + 112px*var(--k)) 100% no-repeat,#262b45;transition:background-size .25s}
+#meter.z{background:#262b45}
+#meter::before{content:"";position:absolute;left:-15px;top:-8px;width:64px;height:64px;background:url(img/flow/cube.png) center/contain no-repeat}
+#meter span{position:absolute;left:54px;right:6px;top:0;line-height:49px;text-align:center;font-size:29px}
+#hardFlash{left:171px;width:408px;height:113px;line-height:104px;text-align:center;font-size:44px;pointer-events:none;opacity:0;z-index:4;
+  border-style:solid;border-width:0;border-image:url(img/flow/coral.png) 50 60 fill / 38px 46px stretch}
+#hardFlash.plum{border-image-source:url(img/flow/plum.png)}
+#hardFlash.go{animation:hardF 1.4s linear forwards}
+@keyframes hardF{0%{opacity:0;transform:scale(.8)}18%{opacity:1;transform:scale(1.04)}25%{transform:scale(1)}82%{opacity:1}100%{opacity:0}}
+/* popup Flow */
+.fpanel{position:relative;width:600px;height:673px;box-sizing:border-box;padding:118px 52px 0;background:url(img/flow/base_blue.png) center/100% 100% no-repeat;text-align:center}
+.mask.show .fpanel{animation:fpop .24s cubic-bezier(.3,1.5,.6,1)}
+@keyframes fpop{from{transform:scale(.86);opacity:.5}to{transform:scale(1);opacity:1}}
+.fpanel .ft{position:absolute;left:80px;right:80px;top:20px;line-height:60px;font-size:44px;letter-spacing:1px}
+.fclose{position:absolute;right:22px;top:14px;width:70px;height:70px;background:url(img/flow/close.png) center/contain no-repeat;cursor:pointer;transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.fclose:active{background-image:url(img/flow/close_down.png);transform:scale(.935);transition:transform .06s}
+.frow{display:flex;align-items:center;height:85px;margin-bottom:17px;padding:0 14px 0 24px;border-radius:18px;background:rgba(24,34,78,.47);box-shadow:inset 0 -3px 0 rgba(226,244,255,.33)}
+.frow svg{width:44px;height:44px;flex:none;fill:#c6deff}
+.frow b{flex:1;text-align:left;padding-left:22px;font-size:33px}
+.fsw{width:150px;height:68px;cursor:pointer;background:url(img/flow/sound_on.png) center/contain no-repeat}
+.fsw.off{background-image:url(img/flow/sound_off.png);filter:none}
+.fb{--h:83px;--e:#191830;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;height:var(--h);box-sizing:border-box;cursor:pointer;
+  border-style:solid;border-width:0;border-image:url(img/flow/blue.png) 50 60 fill / calc(var(--h)*.42) calc(var(--h)*.5) stretch;
+  font-size:31px;padding:0 20px calc(var(--h)*.09);white-space:nowrap;transition:transform .215s cubic-bezier(.3,1.6,.5,1)}
+.fb:active{transform:scale(.935);transition:transform .06s}
+.fb svg{width:30px;height:30px;fill:#fffce0;flex:none}
+.fb.mango{border-image-source:url(img/flow/mango.png)}.fb.mango:active{border-image-source:url(img/flow/mango_down.png)}
+.fb.blue:active{border-image-source:url(img/flow/blue_down.png)}
+.fb.green{border-image-source:url(img/flow/green.png)}.fb.green:active{border-image-source:url(img/flow/green_down.png)}
+.fb.coal{border:none;border-radius:22px;background:linear-gradient(#4b557d,#363e62);box-shadow:0 0 0 3px #10152e,0 6px 0 3px #10152e,inset 0 3px 0 rgba(255,255,255,.12)}
+.f2{display:flex;gap:28px;margin-top:6px}.f2 .fb{flex:1}
+.fkv{margin:0 0 8px;height:84px;line-height:84px;border-radius:18px;background:rgba(24,34,78,.47);font-size:50px}
+.fpad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 16px;margin-top:12px}.fpad .fb{--h:66px;font-size:32px;padding-left:0;padding-right:0}
+.fpad .fb.coral{border-image-source:url(img/flow/coral.png)}
 #toast{left:75px;width:600px;top:600px;text-align:center;color:#fff;font-size:30px;pointer-events:none;opacity:0;transition:opacity .25s}
 #toast span{display:inline-block;padding:14px 30px;border-radius:30px;background:rgba(20,14,60,.85)}
 .mask{position:absolute;left:0;top:0;width:750px;background:rgba(10,6,40,.72);display:none;align-items:center;justify-content:center;flex-direction:column}
@@ -51,10 +102,13 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#1d1846;overf
 <body>
 <div id="loading">Đang tải…</div>
 <div id="wrap">
+  <canvas id="bgcv"></canvas>
   <canvas id="gl"></canvas>
   <canvas id="cv"></canvas>
   <div id="btnSet" class="ui" title="Cài đặt"></div>
-  <div id="lvl" class="ui">Màn 1</div>
+  <div id="lvl" class="ui fl">Màn 1</div>
+  <div id="meter" class="ui fl"><span id="meterT">0%</span></div>
+  <div id="hardFlash" class="ui fl">MÀN KHÓ!</div>
   <div id="hard" class="ui">Khó</div>
   <div id="toast" class="ui"><span></span></div>
   <div id="tut"><img src="img/GAME_dikuang_2.png" alt=""><div></div></div>
@@ -78,13 +132,20 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#1d1846;overf
   </div>
 
   <div id="setM" class="mask">
-    <div class="panel">
-      <div class="close" id="setClose"></div>
-      <div style="font-size:42px;color:#6b5fe0;margin-bottom:10px">Cài đặt</div>
-      <div class="row">Âm thanh <div class="tog" id="togSfx"></div></div>
-      <div class="row">Nhạc nền <div class="tog" id="togBgm"></div></div>
-      <div class="lvjump">Tới màn <input id="lvIn" type="number" min="1" max="500"> <span class="gbtn blue" id="btnGo">Đi</span></div>
-      <img class="btnimg" id="btnReplay" src="img/GAME_button_chongwan.png" width="300" alt="Chơi lại">
+    <div class="fpanel"><div class="ft fl">CÀI ĐẶT</div><div class="fclose" id="setClose"></div>
+      <div class="frow"><svg viewBox="-24 -24 48 48"><path d="M-22-9h11L1-20v40L-11 9h-11z"/><path d="M8-9a12 12 0 0 1 0 18M13-16a21 21 0 0 1 0 32" fill="none" stroke="#c6deff" stroke-width="5" stroke-linecap="round"/></svg><b class="fl">Hiệu ứng</b><div class="fsw" id="togSfx"></div></div>
+      <div class="frow"><svg viewBox="0 0 30 30"><path d="M11 3v16.5A5 5 0 1 0 14 24V9l11-3v10.5A5 5 0 1 0 28 21V0z"/></svg><b class="fl">Nhạc nền</b><div class="fsw" id="togBgm"></div></div>
+      <div class="f2"><div class="fb mango fl" id="btnReplay"><svg viewBox="-24 -24 48 48"><path d="M-14-3a15 15 0 1 1 3 13" fill="none" stroke="#fffce0" stroke-width="6" stroke-linecap="round"/><path d="M-20-17 -3-11-18-1z"/></svg>Chơi lại</div><div class="fb blue fl" id="btnPick"><svg viewBox="0 0 30 30"><rect x="1" y="1" width="12" height="12" rx="3"/><rect x="17" y="1" width="12" height="12" rx="3"/><rect x="1" y="17" width="12" height="12" rx="3"/><rect x="17" y="17" width="12" height="12" rx="3"/></svg>Chọn màn</div></div>
+      <div class="fb green fl" id="setResume" style="--h:95px;width:438px;margin:28px auto 0;font-size:42px">Tiếp tục</div>
+      <div class="fb coal fl" id="btnHome" style="--h:64px;width:270px;margin:26px auto 0;font-size:29px">Trang chủ</div>
+    </div>
+  </div>
+
+  <div id="pickM" class="mask">
+    <div class="fpanel"><div class="ft fl">CHỌN MÀN</div><div class="fclose" id="pickClose"></div>
+      <div class="fkv fl" id="pickV">1</div>
+      <div class="fl" style="font-size:25px" id="pickHint">Chọn từ 1 đến 500</div>
+      <div class="fpad" id="pickPad"></div>
     </div>
   </div>
 
@@ -100,6 +161,7 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#1d1846;overf
 
 <script src="gl3d.js?v=5"></script>
 <script src="loc.js?v=3"></script>
+<script src="home.js?v=2"></script>
 <script>
 'use strict';
 // ================= Hằng số lấy từ code gốc (Level01Const / Pieces / constants) =================
@@ -132,7 +194,7 @@ function decodeMap(p){const W=+p.width,H=+p.height,bits=+p.bitsPerIndex,pal=type
   return{W,H,data:out}}
 
 // ================= Tài nguyên =================
-const IMG={};const IMG_LIST=['fx_font','GAME_button_qingchu','GAME_button_qingchucitie','GAME_button_qingchudaluan','GAME_tv','GAME_shouzhi','OTHERS_bingdong','OTHERS_xiangzi','OTHERS_wenhao','OTHERS_shuangceng','OTHERS_on','OTHERS_off','GAME_lianji','lizi','OTHERS_guang','sand_atom'];
+const IMG={};const IMG_LIST=['fx_font','GAME_button_qingchu','GAME_button_qingchucitie','GAME_button_qingchudaluan','GAME_tv','GAME_shouzhi','OTHERS_bingdong','OTHERS_xiangzi','OTHERS_wenhao','OTHERS_shuangceng','OTHERS_on','OTHERS_off','GAME_lianji','lizi','OTHERS_guang','sand_atom',...['blue','coral','plum'].flatMap(t=>['scoop','shuffle','magnet'].flatMap(k=>['flow/'+t+'_'+k,'flow/'+t+'_'+k+'_down']))];
 function loadImg(n){return new Promise(r=>{const im=new Image();im.onload=()=>{IMG[n]=im;r()};im.onerror=()=>r();im.src='img/'+n+'.png'})}
 let SHADES={},LEVELDATA={},MAXLV=500;
 const SND={};const SND_LIST=['bgm','shazi','fangzhi','bingkuai','button','videoitem','challengewin','hard','huode','challengeend',...Array.from({length:10},(_,i)=>'wangcheng'+(i+1))];
@@ -158,10 +220,11 @@ function layout(){
   SCALE=Math.min(vw/VW,(vh-sat-sab)/VH);wrap.style.top=(sat+(vh-sat-sab)/2)+'px';DPR=Math.min(2,window.devicePixelRatio||1);
   cv.width=Math.round(VW*SCALE*DPR);cv.height=Math.round(VH*SCALE*DPR);
   cv.style.width=VW+'px';cv.style.height=VH+'px';glc.style.width=VW+'px';glc.style.height=VH+'px';
+  {const b=$('bgcv');b.width=cv.width;b.height=cv.height;b.style.width=VW+'px';b.style.height=VH+'px';LANE_KEY=''}
   wrap.style.width=VW+'px';wrap.style.height=VH+'px';
   wrap.style.transform=`scale(${SCALE}) translate(-50%,-50%)`;
   document.querySelectorAll('.mask').forEach(m=>m.style.height=VH+'px');
-  L.itemsY=VH-110;
+  L.itemsY=VH-88; // booster Flow: tâm nút trên thanh đáy
   L.items=[{x:375-140,k:'clear'},{x:375,k:'shuffle'},{x:375+140,k:'magnet'}];
   $('toast').style.top='700px';
   $('tut').style.top='150px';
@@ -212,6 +275,11 @@ async function loadLevel(n){
   buildTrayParts();GL3D.addQuad('sandq',SAND_HW,SAND_HW*G.viewH/G.W);
   $('lvl').textContent=CUS?'Thử màn mới':'Màn '+n;
   $('hard').style.display=cfg.hard?'block':'none';
+  // Flow: màu theo độ khó (thường xanh dương / khó đỏ san hô / siêu khó tím) cho nhãn màn, bánh răng, thanh đáy, booster
+  G.tone=cfg.hard>=2?'plum':cfg.hard?'coral':'blue';
+  ['lvl','btnSet'].forEach(id=>{$(id).classList.remove('coral','plum');if(G.tone!=='blue')$(id).classList.add(G.tone)});
+  {const hf=$('hardFlash');hf.classList.remove('go','plum');if(G.tone!=='blue'&&!window.__headless){hf.textContent=G.tone==='plum'?'MÀN SIÊU KHÓ!':'MÀN KHÓ!';
+    if(G.tone==='plum')hf.classList.add('plum');hf.style.top=(VH*.5-58)+'px';void hf.offsetWidth;hf.classList.add('go')}}
   if(!CUS)localStorage.setItem('xoacat_level',n);
   hideMasks();
   $('tut').style.display=G.tutorial?'block':'none';
@@ -397,6 +465,8 @@ function placePiece(p,r,c,lane){
 function openBox(b){ // openBoxInSlot: chỉ giữ lại các ô thật của khối (không có tiếng)
   b.cells.forEach(([x,y])=>{if(G.occ[y][x]===b)G.occ[y][x]=null});
   b.cells=b.p.cells.map(([x,y])=>[b.c+x,b.r+y]);b.cells.forEach(([x,y])=>G.occ[y][x]=b);
+  // collect.enqueue gốc: thùng chỉ vào làn hút cát lúc MỞ → xếp cuối làn màu của nó (không chen trước khối đặt sau nhưng đã đang hút)
+  b.seq=++G.placeSeq;
   b.flash=0.5;
 }
 function curLayer(b){return b.layers[b.li]}
@@ -483,11 +553,14 @@ function queuePickAt(x,y){ // chọn khối trong hàng chờ (5 hàng đang hi�
   let best=null,bd=1e9;
   for(let l=0;l<G.cols.length;l++)G.cols[l].slice(0,5).forEach((p,i)=>{const c=proj(laneModel(l,i),0,0,.5);const d=Math.hypot(c.x-x,c.y-y);const r=queueScale(p)/0.45*85;if(d<r&&d<bd){bd=d;best={l,i,p}}});
   return best}
-function useClearOn(l,i){ // 消除: chọn một khối trong hàng chờ (trừ băng/thùng), hút thẳng đủ cát của nó rồi bỏ khối
+function useClearOn(l,i){ // 消除 (removeQueueClear gốc): chọn một khối trong hàng chờ (trừ băng/thùng), hút thẳng cát của LỚP ĐANG HIỆN
   const p=G.cols[l][i];if(!p||isClearImmune(p))return false;
   const pos=proj(laneModel(l,i),0,0,.5);
-  const layers=[];if(p.double)layers.push({color:p.double.color,sand:p.double.sand});layers.push({color:p.color,sand:p.sand});
-  for(const y of layers){const g=takeBatch(y.color,y.sand);spawnFlight(g,pos,y.color,null,200)}
+  p.revealed=true; // revealQuestion(true)
+  if(p.double){ // khối hai lớp: chỉ xoá lõi trong (isOuterStage=false) → khối ở lại hàng chờ thành khối một lớp màu vỏ
+    const g=takeBatch(p.double.color,p.double.sand);spawnFlight(g,pos,p.double.color,null,200);
+    p.double=null;p.flip=.35;play('videoitem');G.lastProgress=G.t;return true}
+  const g=takeBatch(p.color,p.sand);spawnFlight(g,pos,p.color,null,200);
   G.cols[l].splice(i,1);revealHeads();play('videoitem');G.lastProgress=G.t;return true
 }
 function useMagnetOn(b){ // 磁铁: chọn một khối trên khay, hút đầy ngay
@@ -622,11 +695,8 @@ function placedXform(b){let sc=1;if(b.pop<1)sc=0.8993+(1-0.8993)*ease(b.pop);   
 function placedLift(b){if(b.state!=='vanish')return 0;const t=Math.min(1,b.vanishT/.1);return 1*(1-(1-t)*(1-t))}  // BoxVanishLift 1
 
 function drawSceneGL(){
-  GL3D.draw('bg',BG_M,{tex:'bg',unlit:true});
-  GL3D.draw('frame2',FRAME2_M,{color:[105/255,99/255,148/255],rough:.8,spec:.2});
   renderSandImage();GL3D.dynTex('sand',G.imgCanvas);
   const hh=SAND_HW*G.viewH/G.W;GL3D.draw('sandq',M3.t(SAND_POS[0],SAND_POS[1]-SAND_HW+hh,SAND_POS[2]),{tex:'sand',unlit:true});
-  GL3D.draw('frame1',FRAME_M,{tex:'frame',rough:.6});
   // khay
   for(const q of G.trayParts)GL3D.draw(q.k,q.m,{tex:q.tex||'frame',rough:q.tex?1:.6,spec:q.tex?.1:.6});
   // khối đã đặt
@@ -659,11 +729,38 @@ function drawLabels(){
     const n=p.box>0?p.box:p.ice>0?p.ice:0;if(!n)return;const s=proj(laneModel(l,i),0,0,1);badge(s.x,s.y,n,40)});
   if(G.drag&&(G.drag.p.box>0||G.drag.p.ice>0)){const d=G.drag;const s=proj(TRAY_M,d.tx,d.ty,SLOT_FLOOR+1.3);badge(s.x,s.y,d.p.box||d.p.ice,48)}
 }
-function drawProgress(){ // ống tiến độ bên trái khung (phần lồi của 画框1)
-  const a=proj(FRAME_M,-3.64,-3.2,.18),b=proj(FRAME_M,-3.64,-0.93,.18);
-  const w=16,h=a.y-b.y,x=a.x-w/2;const prog=G.total?G.removed/G.total:0;
-  ctx.fillStyle='rgba(30,20,90,.55)';rr(x,b.y,w,h,w/2);ctx.fill();
-  if(prog>0){const fh=Math.max(w,h*prog);const fg=ctx.createLinearGradient(0,a.y-fh,0,a.y);fg.addColorStop(0,'#9ff1ff');fg.addColorStop(1,'#3fb6ff');ctx.fillStyle=fg;rr(x,a.y-fh,w,fh,w/2);ctx.fill()}
+// ===== Flow: khung tranh (sandFrame) — vẽ trên lớp 2D, khoét đúng vùng tranh cát nên không che tranh =====
+function fGrad(c,y,h,sw){const g=c.createLinearGradient(0,y,0,y+h);sw.forEach((v,i)=>g.addColorStop(i/(sw.length-1),v));return g}
+function fPlate(c,x,y,w,h,r,v){if(w<=0||h<=0)return;c.fillStyle=v;c.beginPath();c.roundRect(x,y,w,h,Math.min(w/2,h/2,Math.max(0,r)));c.fill()}
+function drawFlowFrame(){
+  const hh=SAND_HW*G.viewH/G.W,a=GL3D.project(SAND_POS[0]-SAND_HW,SAND_POS[1]-SAND_HW,SAND_POS[2]),b=GL3D.project(SAND_POS[0]+SAND_HW,SAND_POS[1]-SAND_HW+2*hh,SAND_POS[2]);
+  const x=a.x,y=b.y,w=b.x-a.x,h=a.y-b.y,c=ctx;
+  c.save();c.beginPath();c.rect(0,0,VW,VH);c.rect(x,y,w,h);c.clip('evenodd');
+  fPlate(c,x-21,y-12,w+42,h+39,41,'#373c54');
+  fPlate(c,x-17,y-16,w+34,h+36,38,'#303954');
+  fPlate(c,x-15,y-15,w+30,h+30,36,fGrad(c,y-16,h+30,['#f1f7ff','#91a2cc','#8c9ac0','#cedbff']));
+  fPlate(c,x-11,y-11,w+22,h+22,32,fGrad(c,y-11,h+22,['#657398','#596282','#7181a6']));
+  fPlate(c,x-4,y-4,w+8,h+9,22,'#222740');
+  c.restore();
+}
+// 3 rãnh hàng chờ (trước nằm trong mesh nền 3D đã bỏ): vẽ theo phối cảnh từng cột lên #bgcv sau lớp GL, chỉ vẽ lại khi đổi cỡ
+let LANE_KEY='';
+function drawLaneWells(){
+  const k=[SCALE,DPR,G.cols.length].join();if(k===LANE_KEY)return;LANE_KEY=k;
+  const c=$('bgcv').getContext('2d');c.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);c.clearRect(0,0,VW,VH);
+  for(let l=0;l<G.cols.length;l++){const p0=proj(laneModel(l,0),0,0,0),p4=proj(laneModel(l,4),0,0,0),top=p0.y-92,
+      xb=p0.x+(p4.x-p0.x)*(VH+20-p0.y)/(p4.y-p0.y),
+      well=(ins,col)=>{const hw=70-ins,r=Math.max(4,24-ins),t=top+ins;c.beginPath();c.moveTo(p0.x-hw,t+r);c.quadraticCurveTo(p0.x-hw,t,p0.x-hw+r,t);
+        c.lineTo(p0.x+hw-r,t);c.quadraticCurveTo(p0.x+hw,t,p0.x+hw,t+r);c.lineTo(xb+hw*1.08,VH+20);c.lineTo(xb-hw*1.08,VH+20);c.closePath();c.fillStyle=col;c.fill()};
+    well(-3,'rgba(120,175,255,.35)');well(0,'#12337a');
+    const g=c.createLinearGradient(0,top,0,VH);g.addColorStop(0,'#183f8e');g.addColorStop(.5,'#1a4597');g.addColorStop(1,'#122f70');well(4,g);
+    c.fillStyle='rgba(160,205,255,.45)';c.beginPath();c.roundRect(p0.x-32,top+9,64,4,2);c.fill()}
+}
+// tiến trình %: ô khối lập phương + số % góc phải trên (thay ống tiến độ trong rãnh khung cũ)
+let lastPct=-1;
+function drawProgress(){
+  const pct=G.total?Math.floor(Math.min(1,G.removed/G.total)*100):0;
+  if(pct!==lastPct){lastPct=pct;$('meterT').textContent=pct+'%';$('meter').style.setProperty('--k',pct/100);$('meter').classList.toggle('z',pct<=0)}
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function renderSandImage(){
@@ -694,11 +791,11 @@ function renderSandImage(){
   G.imgCanvas.getContext('2d').putImageData(img,0,0);
 }
 function drawItems(){
-  for(const it of L.items){const img=IMG[{clear:'GAME_button_qingchu',shuffle:'GAME_button_qingchudaluan',magnet:'GAME_button_qingchucitie'}[it.k]];
-    let s=1;if(G.mode===it.k)s=1.08+0.04*Math.sin(G.t*8);if(it.press>0)s*=0.92;
-    const w=100*s,h=105*s;if(img)ctx.drawImage(img,it.x-w/2,L.itemsY-h/2,w,h);
-    if(IMG.GAME_tv)ctx.drawImage(IMG.GAME_tv,it.x+22,L.itemsY+22,43,32);
-    if(G.mode===it.k){ctx.strokeStyle='#ffe25a';ctx.lineWidth=5;rr(it.x-w/2-6,L.itemsY-h/2-6,w+12,h+12,24);ctx.stroke()}
+  for(const it of L.items){const k={clear:'scoop',shuffle:'shuffle',magnet:'magnet'}[it.k],t=G.tone||'blue',dn=it.press>0;
+    const img=IMG['flow/'+t+'_'+k+(dn?'_down':'')]||IMG['flow/'+t+'_'+k];
+    let s=1;if(G.mode===it.k)s=1.08+0.04*Math.sin(G.t*8);if(dn)s*=0.935;
+    const w=124*s;if(img)ctx.drawImage(img,it.x-w/2,L.itemsY-w/2,w,w);
+    if(G.mode===it.k){ctx.strokeStyle='#ffe25a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(it.x-3*s,L.itemsY-3*s,w*.42,0,7);ctx.stroke()}
   }
   if(G.mode==='clear')for(let l=0;l<G.cols.length;l++)G.cols[l].slice(0,5).forEach((p,i)=>{if(isClearImmune(p))return;const c=proj(laneModel(l,i),0,0,.5);const r=queueScale(p)/0.45*70;ctx.save();ctx.globalAlpha=.5+.4*Math.sin(G.t*8);ctx.strokeStyle='#ffe25a';ctx.lineWidth=4;rr(c.x-r,c.y-r*.85,2*r,1.7*r,16);ctx.stroke();ctx.restore()})
 }
@@ -745,9 +842,9 @@ function frame(now){
   const dt=Math.min(.05,(now-lastT)/1000);lastT=now;
   if(G&&!window.__headless){
     simulate(dt);
-    GL3D.begin(VW,VH,SCALE,DPR);drawSceneGL();
+    GL3D.begin(VW,VH,SCALE,DPR);drawSceneGL();drawLaneWells();
     ctx.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);ctx.clearRect(0,0,VW,VH);
-    drawProgress();drawLabels();drawParticles();drawFx();drawItems();drawTutorialHand();
+    drawFlowFrame();drawProgress();drawLabels();drawParticles();drawFx();drawItems();drawTutorialHand();
   }
   requestAnimationFrame(frame);
 }
@@ -779,7 +876,11 @@ function checkEnd(dt){
   G.stuckT+=dt;
   if(G.stuckT>1.2){G.state='fail';play('challengeend');$('failM').classList.add('show')}
 }
-function showWin(){play('challengewin');$('winTxt').textContent='Màn '+G.n+' hoàn thành!';$('winM').classList.add('show')}
+// màn kế tiếp có thật trong levelData (bỏ qua số màn bị thiếu), hết danh sách thì quay về màn 1
+function nextLevel(n){for(let m=n+1;m<=MAXLV;m++)if(LEVELDATA[20000+m])return m;return 1}
+const homeOn=()=>!!window.HOME&&window.top===window&&!window.__customLevel&&!window.__headless;
+function showWin(){if(!window.__customLevel&&G.n)localStorage.setItem('xoacat_level',nextLevel(G.n)); // lưu tiến độ: thắng thì mở màn kế
+  play('challengewin');$('winTxt').textContent='Màn '+G.n+' hoàn thành!';$('winM').classList.add('show')}
 function hideMasks(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('show'))}
 
 // ================= Giới thiệu cơ chế =================
@@ -831,14 +932,32 @@ cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',()=
 // phóng to dần khi kéo
 setInterval(()=>{if(G&&G.drag){G.drag.k+=(1-G.drag.k)*0.35}},16);
 
-$('btnSet').onclick=()=>{unlockAudio();play('button');$('lvIn').value=G?G.n:1;refreshToggles();$('setM').classList.add('show')};
+$('btnSet').onclick=()=>{unlockAudio();play('button');refreshToggles();$('setM').classList.add('show')};
+$('setResume').onclick=()=>{play('button');$('setM').classList.remove('show')};
 $('setClose').onclick=()=>{play('button');$('setM').classList.remove('show')};
-function refreshToggles(){$('togSfx').style.backgroundImage=`url(img/${settings.sfx?'OTHERS_on':'OTHERS_off'}.png)`;$('togBgm').style.backgroundImage=`url(img/${settings.bgm?'OTHERS_on':'OTHERS_off'}.png)`}
+function refreshToggles(){$('togSfx').classList.toggle('off',!settings.sfx);$('togBgm').classList.toggle('off',!settings.bgm)}
 $('togSfx').onclick=()=>{settings.sfx=!settings.sfx;saveSet();refreshToggles();play('button')};
 $('togBgm').onclick=()=>{settings.bgm=!settings.bgm;saveSet();refreshToggles();if(settings.bgm)SND.bgm.play().catch(()=>{});else SND.bgm.pause()};
-$('btnGo').onclick=()=>{play('button');loadLevel(+$('lvIn').value||1)};
+// ---- Chọn màn (bàn phím số Flow), chỉ nhận màn có trong levelData ----
+const PICK={v:'',fresh:true};
+function pickRender(){const n=+PICK.v,ok=n>=1&&n<=MAXLV&&!!LEVELDATA[20000+n];$('pickV').textContent=PICK.v||'—';
+  $('pickHint').textContent=!PICK.v||ok?'Chọn từ 1 đến '+MAXLV:'Màn này không có, chọn số khác';return ok}
+function pickKey(v){
+  if(v==='del'){PICK.v=PICK.fresh?'':PICK.v.slice(0,-1)}
+  else if(v==='ok'){if(pickRender()){$('pickM').classList.remove('show');loadLevel(+PICK.v)}return}
+  else{if(PICK.fresh||PICK.v.length>=String(MAXLV).length)PICK.v='';PICK.v+=v}
+  PICK.fresh=false;pickRender()}
+['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(v=>{const b=document.createElement('div');b.className='fb fl '+(v==='del'?'coral':v==='ok'?'green':'blue');
+  b.textContent=v==='del'?'Xoá':v==='ok'?'Vào':v;b.onclick=()=>{play('button');pickKey(v)};$('pickPad').appendChild(b)});
+$('btnPick').onclick=()=>{play('button');$('setM').classList.remove('show');PICK.v=String(G&&G.n?G.n:1);PICK.fresh=true;pickRender();$('pickM').classList.add('show')};
+$('pickClose').onclick=()=>{play('button');$('pickM').classList.remove('show')};
+addEventListener('keydown',e=>{if(!$('pickM').classList.contains('show')||e.altKey||e.ctrlKey||e.metaKey)return;
+  const v=({Escape:'X',Enter:'ok',Backspace:'del',Delete:'del'})[e.key]||e.key;
+  if(v==='X'){$('pickM').classList.remove('show');e.preventDefault()}else if(['ok','del'].includes(v)||/^\d$/.test(v)){e.preventDefault();pickKey(v)}});
 $('btnReplay').onclick=()=>{play('button');loadLevel(G.n)};
-$('btnNext').onclick=()=>{play('button');loadLevel(G.n>=MAXLV?1:G.n+1)};
+$('btnNext').onclick=()=>{play('button');const nx=G.n?nextLevel(G.n):1;if(homeOn())HOME.back(nx);else loadLevel(nx)};
+if(window.top!==window||!window.HOME)$('btnHome').style.display='none'; // khung công cụ tạo màn: không có Home
+$('btnHome').onclick=()=>{play('button');$('setM').classList.remove('show');if(homeOn())HOME.back(G?(G.n||1):1)};
 $('btnRetry').onclick=()=>{play('button');loadLevel(G.n)};
 $('btnCont').onclick=()=>{play('button');$('failM').classList.remove('show');G.state='play';G.stuckT=-3;toast('Dùng vật phẩm bên dưới để gỡ kẹt',2200)};
 $('mechOk').onclick=()=>{play('button');$('mech').classList.remove('show');setTimeout(showMechIntro,150)};
@@ -856,10 +975,11 @@ addEventListener('resize',layout);
   await buildGradients();
   const [cols,ld]=await Promise.all([fetch('levels/colors.json').then(r=>r.json()),fetch('levels/levelData.json').then(r=>r.json())]);
   cols.forEach(c=>SHADES[c.color]=c.rgb);
-  Object.values(ld).forEach(v=>LEVELDATA[v.levelId]=v);MAXLV=Math.max(...Object.values(ld).map(v=>v.ID));$('lvIn').max=MAXLV;
+  Object.values(ld).forEach(v=>LEVELDATA[v.levelId]=v);MAXLV=Math.max(...Object.values(ld).map(v=>v.ID));
   try{await document.fonts.load('30px jcyt')}catch(e){}
   const q=new URLSearchParams(location.search);
-  await loadLevel(+q.get('level')||+localStorage.getItem('xoacat_level')||1);
+  const startN=+q.get('level')||+localStorage.getItem('xoacat_level')||1;
+  if(window.HOME&&HOME.wanted(q))await HOME.show(startN);else await loadLevel(startN); // Home → Play (home.js) gọi lại loadLevel khi bấm Play
   $('loading').remove();
   requestAnimationFrame(frame);window.__ready=true;
 })();
