@@ -207,14 +207,15 @@
 .fpanel .fb.green:active,#setResume:active{background:url("../../home/kit/play/normal_down.png") center/100% 100% no-repeat;box-shadow:none}
 
 /* Cát Con • keeps the picture, buttons and all input areas clear */
-#winMascot,#failMascot,#tut img{pointer-events:none;object-fit:contain}
+#failMascot,#tut img{pointer-events:none;object-fit:contain}
 #tut img{width:155px;height:152px;bottom:0;left:-2px;filter:drop-shadow(0 6px 3px #040c5560)}
 #failMascot{width:279px;height:274px;top:562px;animation:sandSad 3.4s ease-in-out infinite}
-#winImg{left:340px}
-#winMascot{position:absolute;left:511px;top:554px;width:150px;height:168px;filter:drop-shadow(0 10px 4px #04146275);transform-origin:50% 95%;transform:rotate(6deg)}
 @media(prefers-reduced-motion:no-preference){
  #tut img{animation:sandHi 2.7s ease-in-out infinite;transform-origin:50% 85%}
- #winM.show #winMascot{animation:sandCelebrate .84s cubic-bezier(.22,.79,.41,1) .22s both}
+ #winM.show #winPic{animation:picPop .6s cubic-bezier(.3,1.6,.5,1) both}
+ #winSpark s{animation:twinkle 1.6s ease-in-out var(--d) infinite both}
+ #failM.lost #failStreak .sbar{animation:shakeX .45s ease .7s}
+ #reviveWarn{animation:warnPulse 1.2s ease-in-out infinite}
 }
 @keyframes sandCelebrate{
  0%{transform:translateY(14px) scale(.3);opacity:0}
@@ -229,3 +230,23 @@
 }
 @keyframes sandHi{0%,100%{transform:rotate(-2deg)}45%{transform:translateY(-6px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){#failMascot{animation:none}}
+
+/* màn thắng: tranh ở giữa + lấp lánh */
+#winSpark{position:absolute;inset:0;pointer-events:none}
+#winSpark s{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;transform:scale(var(--z,1));
+ background:radial-gradient(circle,#fff 0 18%,#fff6b0 30%,transparent 62%);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 6px #ffe27a)}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(calc(var(--z,1)*.3)) rotate(0)}50%{opacity:1;transform:scale(var(--z,1)) rotate(45deg)}}
+@keyframes picPop{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+/* chuỗi thắng: cảnh báo khi sắp thua / tụt khi thua */
+.streakWarn{width:560px;padding:14px 18px;border-radius:26px;text-align:center;background:linear-gradient(#ff6a52,#e0153a);box-shadow:0 0 0 3px #ffd889,0 6px 0 3px #8e0a26}
+.streakWarn b{display:block;color:#fff;font-size:27px;line-height:1.3;text-shadow:0 2px 0 #8e0a26}
+.streakWarn b i{font-style:normal;color:#ffe14a}
+@keyframes warnPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.04)}}
+#failStreak{display:none;width:520px;text-align:center}
+#failM.lost #failStreak{display:block}
+#failStreak>b{display:block;font-size:26px;color:#ff8a8a;--e:#4a0f2e;margin-bottom:10px;white-space:nowrap}
+#failStreak .sbar{position:relative;height:30px;border-radius:20px;background:#061954;box-shadow:inset 0 5px 5px #0b0943,0 0 0 3px #ff7a8e,0 5px 0 3px #4a0f6e;overflow:hidden}
+#failStreak .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:20px;background:linear-gradient(#d3ff7d,#98f500 34%,#1ebc05 87%,#0b9208);transition:width .9s ease-in}
+@keyframes shakeX{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#failM.lost #btnRetry{top:1206px!important}
+#failM.lost #btnFailHome{top:1322px!important}

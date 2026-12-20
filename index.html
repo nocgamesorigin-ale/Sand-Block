@@ -165,7 +165,7 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
 #propV .ib{pointer-events:auto}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;background:#1d1846}
 </style>
-<link rel="stylesheet" href="img/gloss/game.css?v=5">
+<link rel="stylesheet" href="img/gloss/game.css?v=6">
 </head>
 <body>
 <div id="loading">Đang tải…</div>
@@ -189,8 +189,8 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
     <div class="cc" id="winImg" style="top:586px;width:522px;height:522px">
       <img class="cc" id="winGlow" src="img/ui/guang.png" alt="" style="left:261px;top:244px">
       <div class="cc" id="winPic" style="left:261px;top:248px"><canvas id="winPicCv"></canvas><i></i></div>
+      <div id="winSpark"><s style="left:52px;top:70px;--d:0s"></s><s style="left:470px;top:96px;--d:.5s;--z:.8"></s><s style="left:30px;top:400px;--d:1s;--z:.7"></s><s style="left:488px;top:430px;--d:.25s"></s><s style="left:262px;top:10px;--d:.75s;--z:.6"></s><s style="left:262px;top:500px;--d:1.25s;--z:.65"></s></div>
     </div>
-    <img id="winMascot" src="img/gloss/win.png" alt="">
     <div class="cc pimg rb pop" style="top:310px"><b class="vt" style="--e:#a8241b">HOÀN THÀNH</b></div>
     <div class="cc vt leftlv" id="winLeft" style="top:818px"></div>
     <div id="win01">
@@ -214,6 +214,7 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
     <div class="cc pimg tip" id="failTip" style="top:742px"><b></b></div>
     <div class="cc vt leftlv" id="failLeft" style="top:828px"></div>
     <div id="failBar"><div class="fill"></div><div class="ren"><img src="img/gloss/clear.png" alt=""><b class="vt">0%</b></div><div class="best"><img src="img/gloss/hud/medal.png" alt=""><b class="vt"></b></div></div>
+    <div class="cc" id="failStreak" style="top:1072px"><b class="vt"></b><div class="sbar"><div class="fill"></div></div></div>
     <div class="cc ib" id="btnRetry" style="top:1184px"><b class="vt">Chơi lại</b></div>
     <div class="cc hbtn" id="btnFailHome" style="left:375px;top:1314px"><b class="fl">Trang chủ</b></div>
   </div>
@@ -222,6 +223,7 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
     <div class="cc pimg card pop" style="top:755px"><img src="img/gloss/heart.png" alt=""><b class="vt ttl">HỒI SINH</b><p>Hồi sinh và xoá ngẫu nhiên <span id="revN">3</span> khối trên khay</p></div>
     <div class="cc xbtn" aria-label="Đóng" id="reviveX" style="left:690px;top:429px"></div>
     <div class="cc ib video" id="btnRevive" style="top:1002px"><b class="vt">Dùng</b></div>
+    <div class="cc streakWarn" id="reviveWarn" style="top:1196px"><b class="fl"></b></div>
   </div>
 
   <div id="unlockM" class="mask ov">
@@ -1061,11 +1063,15 @@ function closeUnlock(){play('button');$('unlockM').classList.remove('show');cons
 
 // ================= RespawnForm (respawnType 2): hồi sinh, xoá ngẫu nhiên tối đa respawnNum khối trên khay =================
 function reviveCandidates(){const placed=G.blocks.filter(b=>b.state==='active'&&!(b.waitLand>0));const free=placed.filter(b=>!(b.box>0));return free.length?free:placed}
+const streakFrac=s=>[0,1/6,2/6,.5,4/6,5/6,1][Math.max(0,Math.min(s,6))];
+const streakMul=s=>{const k=OCFG.winNum;return s>0?k[Math.min(s,k.length)-1]:1};
 function showRevive(){
   G.state='fail';G.mode=null;hidePropView();
   const n=Math.min(OCFG.respawnNum,reviveCandidates().length);
   if(n<=0){showFail();return}
   $('revN').textContent=n;$('reviveX').style.display=G.n===1?'none':'block';   // màn 1 không có nút X
+  const ws=window.__customLevel?0:store.get('winStreak',0),rw=$('reviveWarn'),m=streakMul(ws+1);rw.style.display=ws>0?'block':'none';
+  if(ws>0)rw.querySelector('b').innerHTML=`Thua sẽ mất chuỗi <i>${ws}</i> trận thắng`+(m>1?`<br>và thưởng <i>x${m}</i> màn sau`:'');
   $('reviveM').classList.add('show')}
 function doRevive(){
   const c=reviveCandidates();shuffle(c,Math.random);c.slice(0,OCFG.respawnNum).forEach(b=>useMagnetOn(b));
@@ -1083,14 +1089,14 @@ function showWin(){
   const wp=$('winPic');wp.style.width=(w+34)+'px';wp.style.height=(h+34)+'px';
   const sw=wp.querySelector('i');sw.classList.remove('go');clearTimeout(showWin.t);showWin.t=setTimeout(()=>sw.classList.add('go'),1500);
   // phần thưởng: goldReward; từ winStart trận thắng liên tiếp nhân theo winNum
-  let gold=(G.cfg&&G.cfg.goldReward)|0;const ws=streak>=OCFG.winStart,k=OCFG.winNum;
+  let gold=(G.cfg&&G.cfg.goldReward)|0;const ws=gold>0,k=OCFG.winNum; // thanh chuỗi thắng luôn hiện
   $('win01').style.display=gold>0&&!ws?'block':'none';$('win02').style.display=gold>0&&ws?'block':'none';
   if(ws){gold=Math.round(gold*k[Math.min(streak,k.length)-1]);$('winCoin2').textContent='X'+gold;
     const F=[...new Set(k)].sort((a,b)=>b-a),X=v=>89*k.indexOf(v)-268+44+268;
     $('winX2').textContent='x'+F[1];$('winX2').style.left=X(F[1])+'px';$('winX3').textContent='x'+F[0];$('winX3').style.left=X(F[0])+'px';
     $('winRate').textContent='Thưởng x'+F[0];
     const bar=$('winBar').querySelector('.fill');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;bar.style.transition='';
-    bar.style.width=(528*[0,1/6,2/6,.5,4/6,5/6,1][Math.min(streak,k.length)])+'px'}
+    bar.style.width=(528*streakFrac(streak-1))+'px';clearTimeout(showWin.b);showWin.b=setTimeout(()=>{bar.style.width=(528*streakFrac(streak))+'px'},650)}
   else $('winCoin').textContent='X'+gold;
   fillLeft($('winLeft'),progressLv());$('winLeft').style.top=(ws&&gold>0?800:818)+'px';
   const coins=store.get('coin',0);$('coinN').textContent=coins;$('coinBar').style.display=gold>0?'flex':'none';
@@ -1121,7 +1127,10 @@ function confetti(){
 // ================= GameOverForm: thua =================
 const FAIL_TIPS=['Chỉ là chút sự cố, bạn chơi dễ thương lắm!','Đừng lo, ván sau may mắn ngập tràn!','Ối, lỡ tay rồi! Nạp lại năng lượng, chiến tiếp!','Thua chút xíu có sao, chơi lại là vô địch!','Thêm ván nữa, lần này chắc chắn thắng!'];
 function showFail(){
-  G.state='fail';G.mode=null;hidePropView();store.set('winStreak',0);play('challengeend');
+  G.state='fail';G.mode=null;hidePropView();const lost=window.__customLevel?0:store.get('winStreak',0);store.set('winStreak',0);play('challengeend');
+  const fs=$('failStreak'),sf=fs.querySelector('.fill');$('failM').classList.toggle('lost',lost>0);
+  if(lost>0){fs.querySelector('b').textContent=`Mất chuỗi ${lost} trận thắng`+(streakMul(lost+1)>1?` · thưởng x${streakMul(lost+1)}`:'');
+    sf.style.transition='none';sf.style.width=(100*Math.max(streakFrac(lost),.06))+'%';void sf.offsetWidth;sf.style.transition='';clearTimeout(showFail.t);showFail.t=setTimeout(()=>{sf.style.width='0'},700)}
   const p=G.total?Math.min(1,G.removed/G.total):0,all=store.get('best',{}),key=window.__customLevel?0:G.n;
   const best=Math.max(all[key]||0,p);if(key){all[key]=best;store.set('best',all)}               // recordLevelBestProgress
   const tip=$('failTip').querySelector('b');tip.textContent=FAIL_TIPS[(Math.random()*FAIL_TIPS.length)|0];
