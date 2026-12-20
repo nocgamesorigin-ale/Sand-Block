@@ -99,8 +99,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
   </section>
   <section>
     <h2>4. Lưu / chia sẻ</h2>
-    <div id="localSave" style="display:none"><div class="row"><div><label>Lưu thành màn số</label><input type="number" id="saveN" min="1" max="9999"></div></div>
-    <div class="btns"><button class="green" id="btnSave" disabled>Lưu vào levels/</button></div></div>
+    <div class="row"><div><label id="saveNL">Màn số</label><input type="number" id="saveN" min="1" max="9999"></div></div>
+    <div id="localSave" style="display:none"><div class="btns"><button class="green" id="btnSave" disabled>Lưu vào levels/</button></div></div>
     <div class="btns"><button class="green" id="btnDl" disabled>Tải gói màn (.json)</button><button class="gray" id="btnPack">Mở gói màn…</button><input type="file" id="fPack" accept=".json,application/json" hidden></div>
     <div id="modeHint" class="hint"></div>
     <div id="saveMsg" class="hint"></div>
@@ -156,9 +156,9 @@ async function boot(){
   LD=await (await fetch('../levels/levelData.json',{cache:'no-store'})).json();
   $('saveN').value=Math.max(...Object.values(LD).map(v=>v.ID))+1;
   SERVER=await fetch('/api/ping',{cache:'no-store'}).then(r=>r.ok).catch(()=>false);
-  $('localSave').style.display=SERVER?'':'none';
+  $('localSave').style.display=SERVER?'':'none';$('saveNL').textContent=SERVER?'Lưu thành màn số':'Màn số (ghi vào gói màn)';
   $('modeHint').innerHTML=SERVER?'Bản trên máy: lưu thẳng vào <code>levels/</code>, hoặc mở gói màn người khác gửi rồi lưu.':
-    'Tạo màn xong, bấm <b>Tải gói màn</b> rồi gửi file .json đó cho người quản lý game để đưa vào game. Mở gói màn để xem lại, chơi thử, kiểm độ khó.';
+    'Điền <b>Màn số</b> muốn đặt (đã thống nhất với người quản lý), tạo màn xong bấm <b>Tải gói màn</b> rồi gửi file .json đó cho người quản lý game để đưa vào game. Mở gói màn để xem lại, chơi thử, kiểm độ khó.';
   buildPalette();
   for(const k of ['c0','c1','c2']){const s=$(k);s.innerHTML='<option value="">(tự chọn)</option>'+FAMS_MAIN.map(f=>`<option value="${f}">${FAM_NAME[f]}</option>`).join('')}
   await loadTemplate();
@@ -520,9 +520,9 @@ async function save(){const n=+$('saveN').value|0;if(n<1)return;
     $('saveMsg').innerHTML=`<span class="ok">Đã lưu ${j.file}${j.overwrote?' (ghi đè)':''} và cập nhật levelData.json (${j.levels} màn).</span> Vào game, mục Cài đặt → "Tới màn ${n}".`;
     LD[n]={ID:n,levelId:20000+n,...CUR.cfg};$('saveN').value=Math.max(...Object.values(LD).map(v=>v.ID))+1;log('Lưu màn '+n)}
   catch(e){$('saveMsg').innerHTML=`<span class="bad">Không lưu được qua server (${e.message}).</span> Chạy công cụ bằng <code>python3 tools/server.py</code>, hoặc bấm "Tải gói màn".`}}
-function download(){
-  const pack={format:'xoa-cat-level-pack',version:1,template:TPL.n,createdAt:new Date().toISOString(),cfg:CUR.cfg,level:CUR.level};
-  const d=new Date(),pad=x=>String(x).padStart(2,'0');const name=`man-xoa-cat_khuon${TPL.n}_${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.json`;
+function download(){const n=+$('saveN').value|0;if(n<1){alert('Điền "Màn số" trước khi tải gói màn.');$('saveN').focus();return}
+  const pack={format:'xoa-cat-level-pack',version:1,targetLevel:n,template:TPL.n,createdAt:new Date().toISOString(),cfg:CUR.cfg,level:CUR.level};
+  const d=new Date(),pad=x=>String(x).padStart(2,'0');const name=`level${n}_khuon${TPL.n}.json`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(pack)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
   $('saveMsg').innerHTML=`<span class="ok">Đã tải ${name}.</span> ${SERVER?'':'Gửi file này cho người quản lý game.'}`;log('Tải gói màn '+name)}
 // mở gói màn (người khác gửi): xem trước, chơi thử, kiểm độ khó, và (bản trên máy) lưu vào game
@@ -535,7 +535,8 @@ async function openPack(file){
     let acc=0;for(const b of bands){b.y0=Math.round(acc/W);acc+=b.blocks.reduce((a,x)=>a+x.sand,0);b.y1=Math.round(acc/W)}bands[bands.length-1].y1=H;
     CUR={level:L,cfg:pack.cfg||TPL.cfg,data:pic.data,W,H,bands,mainFams:[...new Set(L.main.map(b=>b.color))]};
     drawPreview();checkLevel();['btnSave','btnDl','btnPlay','btnBot','btnTune'].forEach(k=>$(k).disabled=false);$('btnTune').disabled=true;
-    $('saveMsg').innerHTML=`<span class="ok">Đã mở gói ${file.name} (khuôn ${TPL.n}).</span>`;log('Mở gói màn '+file.name)}
+    if(pack.targetLevel>0)$('saveN').value=pack.targetLevel;
+    $('saveMsg').innerHTML=`<span class="ok">Đã mở gói ${file.name} (khuôn ${TPL.n}${pack.targetLevel?`, màn số ${pack.targetLevel}`:''}).</span>${pack.targetLevel&&LD[pack.targetLevel]?` <span class="warn">Màn ${pack.targetLevel} đã có trong game – đổi số nếu không muốn ghi đè.</span>`:''}`;log('Mở gói màn '+file.name)}
   catch(e){alert('Không mở được gói màn: '+e.message)}}
 
 // ---------- chơi thử ----------
