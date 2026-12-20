@@ -1,0 +1,231 @@
+/* Sand Fit • cùng nền, sprite nút và palette với Home Kit, đơn vị 750 × 1624. */
+:root{
+  --sea: url("../../home/kit/background/blue.png");
+  --lime: url("../../home/kit/play/normal.png");
+  --red: url("../../home/kit/play/hard.png");
+  --purple: url("../../home/kit/play/super_hard.png");
+  --sky:linear-gradient(#dcffff 0%,#52e2ff 9%,#20baff 44%,#0594ff 72%,#0076ec 90%,#0451bf 91%);
+  --iris:linear-gradient(#dacbff,#a683ff 11%,#8050ff 54%,#5c36ec 90%,#4025bf 91%);
+  --cream:linear-gradient(#fff 0%,#fff9ed 48%,#ffe6be 100%);
+  
+  --rim:inset 0 4px 3px #ffffffcd,inset 0 -8px 5px #15066f44,0 0 0 4px #fff6df,0 5px 0 4px #e99c43,0 11px 12px #08175b42;
+}
+/* màn chơi giữ nền cũ (#wrap/body trong index.html); chỉ màn tải dùng nền Home Kit */
+#loading{background:#0a3077 var(--sea) center/cover no-repeat}
+.fl,.vt{--e:#082663;paint-order:stroke fill;-webkit-text-stroke:5px var(--e);text-shadow:0 4px 0 var(--e);letter-spacing:0}
+#btnSet,#btnSet.coral,#btnSet.plum{background:url("hud/settings.png") center/100% no-repeat;box-shadow:none;filter:drop-shadow(0 5px 2px #0105429e)}
+#lvl,#lvl.coral,#lvl.plum{border-image:none;background:var(--lime) center/100% 100% no-repeat;
+  width:239px;height:78px;line-height:70px;top:12px;left:255.5px;filter:drop-shadow(0 5px 2px #000f5066);--e:#08510b}
+#lvl.coral,#hardFlash{border-image:none;background:var(--red) center/100% 100% no-repeat;--e:#911421}
+#lvl.plum,#hardFlash.plum{border-image:none;background:var(--purple) center/100% 100% no-repeat;--e:#4a108d}
+#hardFlash{border-image-slice:105 123 fill;border-image-width:42px 50px;font-size:42px}
+#meter,#meter.z{background-color:#041946;border-radius:28px;box-shadow:0 0 0 3px #268fff,0 5px 0 2px #011449,inset 0 4px 6px #00054177}
+#meter span{left:40px;line-height:47px}
+#meter::before{width:60px;height:60px;top:-6px}
+#toast span,#propV .hint{background:#06194eed;border-radius:34px;padding:13px 26px;box-shadow:0 0 0 3px #42caff,0 5px 0 3px #092068}
+#tut{height:146px;}
+#tut img{position:absolute;width:152px;bottom:0;left:-6px;z-index:1}
+#tut div{inset:6px 12px 0 115px;padding:0 19px 0 40px;border-radius:38px;background:var(--cream);color:#133779;box-shadow:0 0 0 6px #48cbff,0 10px 0 6px #0645b7,0 16px 29px #09214a77;font-size:27px;font-weight:800;line-height:1.29}
+.mask{background:radial-gradient(ellipse at center,#0719488c,#030e38d9)}
+.fsw,.fsw.off{position:relative;width:122px;height:57px;border-radius:36px;background:linear-gradient(#24b200,#a6ff02);box-shadow:0 0 0 3px #e6f6ff,inset 0 6px 9px #09245078}
+.fsw.off{background:linear-gradient(#384d96,#718fc6)}
+.fsw::after{position:absolute;content:"";width:51px;height:51px;left:67px;top:2px;border-radius:50%;background:radial-gradient(circle at 47% 27%,#fff 33%,#fff2cb 64%,#f7b752 68%);box-shadow:0 3px 3px #06257388;transition:left .18s}
+.fsw.off::after{left:4px}
+.f2{gap:22px;margin-top:30px}
+.fb,.fb.mango,.fb.green,.fb.coal,.fb.blue,.fpad .fb.coral,.fpanel .fb:active{border:0;border-image:none;box-shadow:var(--rim);border-radius:calc(var(--h)*.42);background:var(--face,var(--sky));padding-inline:12px;font-size:30px}
+.fb.mango{--face:linear-gradient(#ffec66,#ffbb07 45%,#f88102 87%,#d96600 88%);--e:#893303}
+.fb.coal{--face:var(--iris);--e:#341688}
+.fb.green,.fpad .fb.coral,#setResume{background:var(--lime) center/100% 100% no-repeat;box-shadow:none;border-image:none;--e:#07510a}
+.fpad .fb.coral{background-image:var(--red);--e:#8f1820}
+#pickHint{margin:13px 0 23px}
+.fpad{gap:19px 22px}
+.fpad .fb{--h:75px;font-size:35px}
+.fpad .fb:active{filter:brightness(.9)}
+#btnHome::before{content:"";width:51px;height:53px;background:url("../../home/kit/nav/house.png") center/contain no-repeat}
+.ib,.ib.video,.ib.blue,.ib.cancel{background:var(--lime) center/100% 100% no-repeat;width:376px;height:136px;filter:drop-shadow(0 6px 3px #49153340)}
+.ib:active{background-image:url("../../home/kit/play/normal_down.png")}
+.ib b,.ib.video b{top:60px;font-size:46px;--e:#126506}
+.ib.video::before{content:"";position:absolute;top:35px;left:70px;width:71px;height:54px;background:url("hud/video.png") center/contain no-repeat}
+.ib.video b{left:100px}
+.ib.blue,.ib.cancel{background:var(--sky);border-radius:46px;box-shadow:var(--rim);width:332px;height:100px}
+.ib.cancel{width:250px}
+.ib.blue b,.ib.cancel b{top:45px;font-size:37px;--e:#0741a3}
+#winPic{border-image:none;border:17px solid #ffd25c;border-radius:27px;box-shadow:0 0 0 4px #fff9ce,0 8px 0 5px #cb6000,0 15px 29px #0b136489;background:#0685d9}
+#winGlow{opacity:.79}
+.leftlv{--e:#09278b;font-size:27px}
+.leftlv img{width:56px;height:56px;object-fit:contain}
+.lbl{width:540px;height:40px;display:flex;align-items:center;justify-content:center;gap:16px}
+.lbl b{position:static;transform:none;--e:#342080;color:#ffdf61;font-size:29px}
+.lbl::before,.lbl::after{content:"";flex:1;height:3px;background:linear-gradient(90deg,transparent,#ffdf61)}
+.lbl::after{transform:scaleX(-1)}
+#coinBar,.coinrow{border-radius:50px;background:#041947ab;padding-right:34px;box-shadow:inset 0 5px 6px #08145999,0 3px 0 #9edfff55}
+.coinrow img{margin-left:-9px}
+.coinrow b,#coinBar b{--e:#0a2060}
+#winBar,#failBar{border-radius:40px;background:#061954;box-shadow:inset 0 6px 6px #0b0943,0 0 0 3px #8ccfff,0 6px 0 3px #142579}
+#winBar>.fill,#failBar>.fill{border-radius:30px;background:linear-gradient(#d3ff7d,#98f500 34%,#1ebc05 87%,#0b9208)}
+#winBar>b{--e:#112b69}
+#winTag{top:-48px;left:424px;height:44px;border-radius:15px;background:linear-gradient(#ff7460,#f31137);box-shadow:0 0 0 2px #ffd889}
+#winTag b{-webkit-text-stroke:3px #991127;text-shadow:none}
+#failBar{transform:translateY(-50%) scale(.8)}
+#failBar .ren img{left:-27px;width:56px}
+#failBar .ren b,#failBar .best b{--e:#111570}
+#failBar .best img{top:-24px;left:-24px;width:46px}
+
+.fpanel .fpad .fb.green:active{background:var(--lime) center/100% 100% no-repeat;box-shadow:none}
+.fpanel .fpad .fb.coral:active{background:var(--red) center/100% 100% no-repeat;box-shadow:none}
+#winM #winLeft{font-size:26px}
+#winM #winLeft img{height:49px;width:49px}
+/* Giữ banner độ khó phía sau mọi hộp thoại, kể cả khi tạm dừng ngay khi vào màn. */
+.mask,#propV{z-index:5}
+#pickM{z-index:6}
+
+/* Giao diện và điều khiển trên cùng */
+.gameTop{position:absolute;inset:0 0 auto;height:99px;border-radius:0 0 50px 50px;
+ background:linear-gradient(180deg,#103990 0,#075cc6 76%,#0842a9 97%,#042780);
+ box-shadow:inset 0 -3px 0 #60caff,0 6px 0 #011a67,0 12px 18px #00115177}
+#btnSet{left:23px;top:11px;width:76px;height:76px}
+#lvl{font-size:36px}
+#meter{top:26px;left:555px;width:161px;box-shadow:0 0 0 3px #94efff,0 5px 0 4px #051973,inset 0 4px 6px #00054177}
+#meter.z{box-shadow:0 0 0 3px #94efff,0 5px 0 4px #051973,inset 0 4px 6px #00054177}
+#meter::before{background-image:url("hud/cubes.png");width:72px;height:69px;left:-21px;top:-11px;filter:drop-shadow(0 4px 2px #00074780)}
+#meter span{font-size:30px}
+.mask{background:radial-gradient(ellipse at center,#08144291,#020729e6)}
+/* Khung rời, kích cỡ theo hệ tọa độ gốc 750 x 1624 */
+#setM{--panel:url("frames/settings.png");--title:url("ribbons/settings.png");--ink:#0649a7}
+#pickM{--panel:url("frames/pick.png");--title:url("ribbons/settings.png");--ink:#0649a7}
+#giftM{--panel:url("frames/gift.png");--title:url("ribbons/win.png");--ink:#9b1011}
+#skillM{--panel:url("frames/booster.png");--title:url("ribbons/booster.png");--ink:#490590}
+#unlockM{--panel:url("frames/blocker.png");--title:url("ribbons/blocker.png");--ink:#a23400}
+#reviveM{--panel:url("frames/revive.png");--title:url("ribbons/revive.png");--ink:#005812}
+#winM{--panel:url("frames/win.png");--title:url("ribbons/win.png");--ink:#930915}
+#failM{--panel:url("frames/lose.png");--title:url("ribbons/lose.png");--ink:#410d85}
+.mask .fpanel,.mask .pimg.card,#winM::before,#failM::before{
+ background:var(--panel) center/100% 100% no-repeat;box-sizing:border-box;filter:drop-shadow(0 14px 0 #02095288) drop-shadow(0 24px 24px #01082661)}
+.mask .fpanel{width:666px;height:806px;padding:157px 73px 0;top:35px}
+.mask .ft,.mask .ttl,.mask .rb{
+ background:var(--title) center/100% 100% no-repeat;
+ filter:drop-shadow(0 10px 3px #06134044);width:538px;height:245px;line-height:1;z-index:1}
+.mask .fpanel .ft,.mask .card .ttl{
+ position:absolute;left:50%;right:auto;transform:translateX(-50%);top:-122px;
+ display:flex;justify-content:center;align-items:center;box-sizing:border-box;padding:61px 0 0;
+ --e:var(--ink);font-size:44px;letter-spacing:.2px;white-space:nowrap}
+.mask .card .ttl{padding-top:47px}
+#giftM .ft{padding-top:45px}
+.mask .xbtn,.mask .fclose,.mask .fclose:active{
+ background:url("hud/close.png") center/contain no-repeat;filter:drop-shadow(0 6px 2px #310d5180);
+ width:90px;height:90px;z-index:3;cursor:pointer}
+.mask .fclose{right:-6px;top:-4px}
+.mask .xbtn{left:668px!important;top:416px!important}
+/* Settings, bàn phím */
+#setM .frow,#pickM .fkv,#skillM .frow{
+ border:3px solid #fffaec;background:linear-gradient(#f6ce8e,#ffe7b9 10%,#ffebc8);box-shadow:inset 0 4px 6px #c672342b,0 3px 0 #e4b980;
+ height:91px;border-radius:32px;padding:0 19px 0 10px}
+#setM .frow svg,#skillM .fb svg{display:none}
+#setM .frow::before{content:"";width:77px;height:66px;background:url("hud/audio.png") center/contain no-repeat}
+#setM .frow+.frow::before{background-image:url("hud/music.png")}
+#setM .frow b,#pickHint,#pickV,#skillP{font-weight:900;color:#173776;text-shadow:0 2px 0 #fff;-webkit-text-stroke:0;font-size:33px;padding-left:11px}
+#setM .f2{margin:30px -3px 0}
+#setM .f2 .fb{font-size:29px;gap:7px;height:89px}
+#setM #setResume{height:114px;width:426px!important}
+#setM #btnHome{height:78px;width:288px!important;margin-top:22px!important}
+#pickM .fpanel{height:854px;padding-top:155px}
+#pickM .fkv{font-size:51px;line-height:90px}
+#pickM .fpad{margin-top:28px;gap:21px 22px}
+#pickM .fpad .fb{--h:89px;font-size:38px}
+#pickHint{font-size:26px!important;padding-left:0}
+#pickV{padding:0!important}
+/* Tặng vật phẩm và giới thiệu booster */
+#giftM .fpanel{height:824px;padding:140px 62px 0}
+#giftM .fdesc{--e:#0a3a8d;font-size:31px;line-height:1.37}
+#giftM .fitems{gap:12px;margin:30px 0 37px}
+#giftM .fitem{height:256px;background:linear-gradient(#0741a6,#136ad5);box-shadow:inset 0 7px 10px #04146066,0 3px 0 #8ee5ff;border:3px solid #00a4ff;border-radius:30px}
+#giftM .fitem img{width:116px;height:116px;object-fit:contain}
+#giftM .fitem b{font-size:25px}
+#giftM .fitem i{font-size:32px}
+#giftM #giftOk,#skillM #skillOk{font-size:43px;height:132px;width:389px;margin:0 auto!important;gap:15px}
+#giftOk b,#skillOk b{--e:#196507}
+#giftOk::before,#skillOk::before{content:"";width:73px;height:73px;background:url("hud/gift.png") center/contain no-repeat}
+#skillOk::before{background-image:url("hud/video.png")}
+#skillM .fpanel{width:658px;height:754px;padding:137px 70px 0}
+.skillArt{height:239px;display:grid;place-items:center;position:relative}
+.skillArt::before,.mask .card::before{
+ content:"";background:url("hud/rays.png") center/100% 100% no-repeat;position:absolute;left:50%;top:50%;
+ width:400px;height:400px;transform:translate(-50%,-50%);animation:spin 29s linear infinite;pointer-events:none}
+#skillI{height:220px;width:238px;object-fit:contain;position:relative;margin:0;filter:drop-shadow(0 11px 6px #5407593a)}
+#skillM .frow{margin:25px 0 23px;padding:0 10px!important;height:118px!important;position:relative;background:linear-gradient(#f9cff9,#fff0ff);border:3px solid #fff;box-shadow:0 3px 0 #e3a1e6}
+#skillP{font-size:32px;line-height:1.23;margin:0;color:#4d207c}
+/* Giới thiệu chướng ngại và hồi sinh */
+.mask .pimg.card{width:658px;height:770px}
+.mask .card::before{top:34%;width:398px;height:398px}
+.mask .card img{position:absolute;left:50%;transform:translateX(-50%);width:239px;height:214px;object-fit:contain;top:151px;filter:drop-shadow(0 11px 5px #4b216030)}
+#unlockM .card img{top:139px;height:199px}
+.mask .card p{top:458px;left:65px;right:65px;font-size:31px;font-weight:800;line-height:1.26;color:#173a75;text-wrap:balance}
+.mask .card .newItem{position:absolute;top:351px;left:50%;transform:translateX(-50%);color:#ab4804;font-size:23px;font-weight:1000;letter-spacing:1.2px}
+#reviveM .card p{color:#552779;top:452px}
+#reviveM .card p span{color:#dc145d}
+#reviveM .ib.video::before{width:78px;height:68px;top:25px;left:67px}
+/* Kết quả */
+#winM::before,#failM::before{content:"";position:absolute;top:262px;left:41px;width:668px;height:1280px}
+#failM::before{height:1114px;top:286px}
+.mask .pimg.rb{height:284px;width:630px;top:285px!important}
+.mask .rb b{top:61%;font-size:51px;--e:var(--ink)!important;-webkit-text-stroke:7px var(--ink)}
+#failM .rb b{top:59%}
+#winGlow{width:490px;height:490px}
+#winPic{border:12px solid #ffc63c;box-shadow:0 0 0 4px #fff7ba,0 7px 0 5px #c86606,0 15px 25px #09197388}
+#winM .coinrow{padding-right:22px}
+#winM .coinrow b{font-size:46px}
+#winM .coinrow img{width:66px}
+#coinBar{top:115px;left:60px}
+#winM .lbl{width:517px}
+#winM .lbl b{font-size:28px}
+#winM #winBar{transform:translate(-50%,-50%) scale(.97)}
+#winM #btnWinHome{height:94px}
+#winM #btnWinHome b{font-size:37px}
+#failMascot{top:563px;width:288px;filter:drop-shadow(0 12px 6px #11004f66)}
+#failTip{width:540px;height:74px;border-radius:38px;background:var(--cream);box-shadow:0 5px 0 #efa347}
+#failTip b{top:37px;color:#342571;font-size:26px}
+#failLeft{font-size:26px}
+#failBar{top:948px;transform:translateY(-50%) scale(.76)}
+#failBar .best img{width:53px;height:53px;object-fit:contain;left:-26px}
+#failBar .best b{font-size:29px}
+#failBar .ren b{font-size:35px}
+#btnFailHome{display:flex;align-items:center;justify-content:center;gap:13px;width:276px;height:70px;border-radius:40px;background:#24127188;box-shadow:inset 0 4px 8px #14035488,0 3px 0 #b982ff}
+#btnFailHome::before{content:"";width:60px;height:62px;background:url("../../home/kit/nav/house.png") center/contain no-repeat}
+#btnFailHome b{font-size:30px;--e:#270f80}
+#cfx{z-index:2}
+@media(prefers-reduced-motion:reduce){.skillArt::before,.mask .card::before,#failMascot,#winGlow{animation:none}}
+.gameTop{border-radius:0;background:url("hud/top.png") top center/100% 100% no-repeat;height:115px;box-shadow:none;pointer-events:none}
+#meter,#meter.z{background-color:transparent;box-shadow:none;isolation:isolate}
+#meter::after{content:"";position:absolute;inset:-7px -8px -12px;z-index:-1;background:url("hud/progress.png") center/100% 100% no-repeat}
+#meter:not(.z)::after{display:none}
+#meter:not(.z){background-color:#06265a;box-shadow:0 0 0 4px #73cbff,0 6px 0 4px #06165f;overflow:visible}
+#btnFailHome{top:1290px!important}
+#btnRetry{top:1162px!important}
+#failMascot{width:268px}
+#winM .rb{top:267px!important}
+#winM .coinrow b,#winM #coinN{--e:#122866}
+.fpanel .fb.green:active,#setResume:active{background:url("../../home/kit/play/normal_down.png") center/100% 100% no-repeat;box-shadow:none}
+
+/* Cát Con • keeps the picture, buttons and all input areas clear */
+#winMascot,#failMascot,#tut img{pointer-events:none;object-fit:contain}
+#tut img{width:155px;height:152px;bottom:0;left:-2px;filter:drop-shadow(0 6px 3px #040c5560)}
+#failMascot{width:279px;height:274px;top:562px;animation:sandSad 3.4s ease-in-out infinite}
+#winImg{left:340px}
+#winMascot{position:absolute;left:511px;top:554px;width:150px;height:168px;filter:drop-shadow(0 10px 4px #04146275);transform-origin:50% 95%;transform:rotate(6deg)}
+@media(prefers-reduced-motion:no-preference){
+ #tut img{animation:sandHi 2.7s ease-in-out infinite;transform-origin:50% 85%}
+ #winM.show #winMascot{animation:sandCelebrate .84s cubic-bezier(.22,.79,.41,1) .22s both}
+}
+@keyframes sandCelebrate{
+ 0%{transform:translateY(14px) scale(.3);opacity:0}
+ 35%{transform:translateY(-68px) rotate(12deg) scale(1.02);opacity:1}
+ 62%{transform:translateY(4px) scale(1.04,.93) rotate(5deg)}
+ 80%{transform:translateY(-15px) rotate(9deg)}
+ 100%{transform:rotate(6deg)}
+}
+@keyframes sandSad{
+ 0%,100%{transform:translate(-50%,-50%) rotate(-2deg)}
+ 45%{transform:translate(-50%,-52%) rotate(2deg)}
+}
+@keyframes sandHi{0%,100%{transform:rotate(-2deg)}45%{transform:translateY(-6px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){#failMascot{animation:none}}

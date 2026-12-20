@@ -38,6 +38,13 @@ const loadIm=n=>new Promise(r=>{const im=new Image();im.onload=()=>{IM[n]=im;r()
 const KK=720/666,KT={normal:'normal',hard:'hard',superhard:'super_hard'};        // kit → thiết kế 720×1568
 const KY={top:y=>y*KK,mid:y=>NODE[1]+(y-770)*KK,bot:y=>1568-(1390-y)*KK};
 // rect kit [x,y,w,h] (cạnh ngoài) → tâm + cỡ theo vùng neo (HUD: top, ô màn/nút Chơi: mid, nav: bot)
+const FXC={normal:{glow:'#7dff4f',sand:null},hard:{glow:'#ff2a1e',sand:'#ff3a26'},superhard:{glow:'#c06bff',sand:'#9b3dff',mode:'color'}};
+const tintCache={};
+function tinted(n,col,mode){const key=n+col+mode;if(tintCache[key])return tintCache[key];const im=IM[n];if(!im)return null;
+  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+  x.globalCompositeOperation=mode;x.fillStyle=col;x.fillRect(0,0,c.width,c.height);
+  x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);return tintCache[key]=c}
+const sandIm=k=>{const c=FXC[theme].sand;return c?tinted('kit/fx/'+k,c,FXC[theme].mode||'multiply'):'kit/fx/'+k};
 const KR=(r,x,y,w,h)=>[360+(x+w/2-333)*KK,KY[r](y+h/2),w*KK,h*KK];
 function alphaOf(src,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,w,h);return x.getImageData(0,0,w,h).data}
 // danh sách điểm ảnh đặc (alpha>=100) — cache khi bind, không đọc GPU lúc bấm
@@ -135,7 +142,8 @@ function bind(n){
   plate=nodes[0].plate;cuts=makeCuts(plate);
   let seed=1234+n;const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647};
   const tint=TH.game;
-  const sandColor=v=>v<.3?'#f6e3b4':v<.62?'#e8cd92':v<.86?'#fff3d6':'#d4b06f';
+  const SANDPAL={normal:['#f6e3b4','#e8cd92','#fff3d6','#d4b06f'],hard:['#ff7650','#d8241a','#ac1005','#ff9a7a'],superhard:['#dd97ff','#9a3ee8','#670ec2','#e9b8ff']}[theme];
+  const sandColor=v=>v<.3?SANDPAL[0]:v<.62?SANDPAL[1]:v<.86?SANDPAL[2]:SANDPAL[3];
   const textColor=v=>v<.5?'#ffedcb':v<.85?'#fff9ee':'#dca778';
   const S=HomeSandFlowAdapter;
   function points(arr,src,X,Y,W,H,count,white){
@@ -147,7 +155,7 @@ function bind(n){
   textPts=[];sandPts=[];
   // nguồn 1: silhouette chữ + số (plate), nguồn 2: sọ góc (màn khó), nguồn 3: dải viền theme
   const pr=alphaOf(plate,PW,PH),pl=solidList(pr,PW,PH);points(textPts,{raw:pr,w:PW,h:PH,list:pl},0,0,PW,PH,Math.min(2000,pl.length*.3),true);
-  skulls=[];
+  skulls=theme==='normal'?[]:[[-67,83,34,35],[92,-20,31,33]];
   for(const [x,y,w,h] of skulls){const im=IM[theme+'_skull'];if(!im)continue;const r=alphaOf(im,w,h);points(textPts,{raw:r,w,h,list:solidList(r,w,h)},x,y,w,h,Math.floor(w*h*.114),true)}
   {const rw=218,rh=202,c=document.createElement('canvas');c.width=rw;c.height=rh;const x=c.getContext('2d');
     for(const k of ['kit/fx/sand_top','kit/fx/sand_bottom'])if(IM[k])x.drawImage(IM[k],0,0,rw,rh);
@@ -188,19 +196,23 @@ function draw(t){
     const holdPulse=state==='hold'?.06*Math.sin(idle*.012):0;
     group('node','mid',NODE[0],NODE[1],F=>{
       const pulse=Math.sin(idle*.004)*.035*(1-I(0,100,t)),opening=I(TL.frameToGate[0],TL.frameToGate[1],t);
-      if(opening>0){F('fx_'+pr+'fx_glow',359,841,515+60*opening,503+65*opening,(.8+holdPulse)*opening);F(pr+'gate',359,841,279,276,opening)}
-      {const ra=1-I(TL.ribbonToSand[0],TL.ribbonToSand[1],t),ph=Math.sin(idle*.0023),[sx,sy,sw,sh]=KR('mid',115,568,436,403);
-        F('kit/fx/sand_top',sx+3*ph*KK,sy-2*ph*KK,sw,sh,ra);F('kit/fx/sand_bottom',sx-2*ph*KK,sy+2*ph*KK,sw,sh,ra)}
+      {const gl=tinted('fx_normal_fx_glow',FXC[theme].glow,'source-in'),gs=(540+60*opening)*(1+pulse*.6);   // hào quang quanh ô theo độ khó, thở nhẹ
+        const ga=Math.min(1,.8+pulse*3+holdPulse+.3*opening);if(gl){F(gl,359,841,gs,gs,ga);if(theme!=='normal')F(gl,359,841,gs*.9,gs*.9,ga*.8)}}
+      if(opening>0)F(pr+'gate',359,841,279,276,opening);
+      const ra=1-I(TL.ribbonToSand[0],TL.ribbonToSand[1],t),ph=Math.sin(idle*.0023),[sx,sy,sw,sh]=KR('mid',115,568,436,403);
       {const [,,fw]=KR('mid',207,644,252,252);if(opening<1){shadow(F,359,841,fw,fw,1-opening);F('kit/levels/'+KT[theme],359,841,fw,fw,1-opening)}}
+      F(sandIm('sand_top'),sx+3*ph*KK,sy-2*ph*KK,sw,sh,ra);                                      // cả hai dải cát đè lên khung ô (chữ/số vẽ sau, vẫn nằm trên)
+      F(sandIm('sand_bottom'),sx-2*ph*KK,sy+2*ph*KK,sw,sh,ra);                                   // dải cát dưới: đè lên khung
       if(t<200)for(const [i,[x,y]] of [[181,656],[249,615],[344,635],[478,864],[419,901],[192,891]].entries()){
         const kk=.5+.5*Math.sin(idle*.0046+i*2.3),sz=(4+9*kk)*KK,[ax,ay]=KR('mid',x,y,0,0);F('kit/fx/sparkle',ax,ay,sz,sz,(.21+.79*kk)*(1-I(0,200,t)))}
       const la=1-I(TL.labelToSand[0],TL.labelToSand[1],t);
       if(la>0){const p=.6*I(TL.labelToSand[0],TL.labelToSand[1],t),j=Math.min(cuts.length,Math.floor(p*(cuts.length+1)));
         F(j?cuts[j-1]:plate,359,841,PW,PH,la);
         for(const [x,y,w,h] of skulls)F(pr+'skull',359+x,841+y,w,h,la)}
+      if(theme!=='normal')F('fx_star',505,701,22+90*pulse,22+90*pulse,.88*(1-I(0,200,t)));
       });
     if(t<200){const a=1-I(0,200,t);
-      for(const [i,x,y,w] of [[0,NODE[0]+132,NODE[1]-122,160],[1,359+108,493.5-98,136],[2,359+90,207-80,112]]){const nd=nodes[i];if(!nd||!MECH_AT[nd.n])continue;
+      for(const [i,x,y,w] of [[0,NODE[0]+132,NODE[1]-122,160],[1,359+108,493.5-98,136],[2,359+92,207-14,96]]){const nd=nodes[i];if(!nd||!MECH_AT[nd.n])continue;
         const b=mechBadge(MECH_AT[nd.n][0]);if(b)blit('mid',b,x,y+Math.sin(idle*.005+i)*4,w,w,a*(i==2?.87:1))}
       const lp=leftPlate(level);if(lp)blit('mid',lp.c,359,1024,700,60,a)}
     // hạt: dùng renderer của hiệu ứng cát hút vào khối
