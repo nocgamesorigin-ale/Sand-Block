@@ -96,6 +96,66 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
 #mech .icon{width:130px;height:130px;object-fit:contain;margin:6px auto 10px;display:block}
 #mech h2{margin:0 0 6px;font-size:40px;color:#6b5fe0}
 #mech p{margin:6px 0 20px;font-size:29px;line-height:1.4}
+
+/* ===== Popup theo game gốc (GameOverForm / RespawnForm / PremiereUnlockForm): ảnh gốc đã xoá chữ Trung, chữ Việt đặt lên.
+   Toạ độ = toạ độ prefab gốc (khung 750×1624, tâm 375,812, trục y Cocos hướng lên → top = 812 − y). ===== */
+.ov{background:rgba(0,0,0,.7)}
+.ov.show{display:block}
+.cc{position:absolute;left:375px;transform:translate(-50%,-50%) scale(var(--s,1));transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
+.vt{--e:#000;--w:3px;color:#fff;font-family:"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,-apple-system,sans-serif;font-weight:900;white-space:nowrap;line-height:1;
+  text-shadow:var(--w) 0 0 var(--e),calc(-1*var(--w)) 0 0 var(--e),0 var(--w) 0 var(--e),0 calc(-1*var(--w)) 0 var(--e),
+    calc(.7*var(--w)) calc(.7*var(--w)) 0 var(--e),calc(-.7*var(--w)) calc(.7*var(--w)) 0 var(--e),calc(.7*var(--w)) calc(-.7*var(--w)) 0 var(--e),calc(-.7*var(--w)) calc(-.7*var(--w)) 0 var(--e),
+    0 calc(var(--w) + 4px) 0 var(--e)}
+.pimg>img{display:block}
+.pimg>b,.pimg>p{position:absolute;left:0;right:0;margin:0;text-align:center;transform:translateY(-50%)}
+.ov.show .pop{animation:ppop .3s cubic-bezier(.3,1.5,.6,1) backwards}
+@keyframes ppop{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+.ib{width:340px;height:144px;cursor:pointer;background:url(img/ui/btn_green.png) center/100% 100% no-repeat}
+.ib b{position:absolute;left:0;right:0;top:63px;transform:translateY(-50%);text-align:center;font-size:52px;--e:#2a7a10;--w:4px}
+.ib.blue{width:290px;height:124px;background-image:url(img/ui/btn_blue.png)}.ib.blue b{top:56px;font-size:40px;--e:#1663b8}
+.ib.video{background-image:url(img/ui/btn_video.png)}.ib.video b{left:130px}
+.ib.cancel{width:290px;height:124px;background-image:url(img/ui/btn_cancel.png)}.ib.cancel b{top:56px;font-size:44px;--e:#1663b8}
+.ib:active,.xbtn:active,.hbtn:active{--s:.9;transition:transform .06s}
+.xbtn{width:70px;height:72px;cursor:pointer;background:url(img/GAME_X.png) center/contain no-repeat}
+.hbtn{width:67px;height:68px;cursor:pointer;background:url(img/ui/zhuye.png) center/contain no-repeat}
+.card b.ttl{top:47px;font-size:50px;--e:#3a3f9e;--w:4px}
+.card p{top:478px;left:70px;right:70px;font-size:33px;line-height:1.3;white-space:normal;color:#9b4f33;font-family:"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,sans-serif;font-weight:900}
+.card p span{color:#e8452c}
+.rb b{top:68px;font-size:66px;--w:5px}
+.leftlv{display:flex;align-items:center;gap:8px;font-size:30px;--e:#5a3a2a;--w:3px}
+.leftlv img{height:50px}.leftlv i{font-style:normal;color:#ffe14a}
+.lbl b{top:17px;font-size:30px;color:#ffe94a;--e:#7a4a10;--w:3px}
+.coinrow{display:flex;align-items:center;gap:6px}.coinrow img{width:73px}.coinrow b{font-size:50px;--e:#5a2c08;--w:4px;color:#fff}
+#coinBar{position:absolute;display:flex;align-items:center;height:64px;padding:0 26px 0 0;border-radius:32px;background:rgba(20,16,52,.55);left:40px;transform:translateY(-50%);top:177px}
+#coinBar img{width:68px;margin:-4px 8px 0 -10px}#coinBar b{font-size:38px;--e:#5a2c08;--w:3px}
+#winGlow{width:522px;height:522px;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#winPic{border-style:solid;border-width:17px;border-image:url(img/ui/tu.png) 22 fill / 17px stretch;box-sizing:border-box;overflow:hidden}
+#winPic canvas{position:absolute;left:0;top:0;width:100%;height:100%;image-rendering:auto}
+#winPic i{position:absolute;left:-60%;top:-60%;width:120%;height:120%;background:url(img/ui/g13.png) center/contain no-repeat;opacity:0;pointer-events:none}
+#winPic i.go{animation:sweep 1s ease-in-out forwards}
+@keyframes sweep{0%{opacity:.9;transform:translate(-40%,-40%)}100%{opacity:.9;transform:translate(120%,120%)}}
+#winBar{width:536px;height:60px;background:url(img/ui/w_jindu1.png) center/100% 100% no-repeat}
+#winBar>.fill{position:absolute;left:4px;top:4px;height:52px;width:0;background:url(img/ui/w_jindu2.png) left/528px 52px no-repeat;transition:width .5s}
+#winBar>b{position:absolute;top:30px;transform:translate(-50%,-50%);font-size:34px;--e:#6b3a0e;--w:3px}
+#winTag{position:absolute;left:452px;top:-47px;width:130px;height:55px;background:url(img/ui/tag3x.png) center/contain no-repeat}
+#winTag b{position:absolute;left:0;right:0;top:22px;transform:translateY(-50%);text-align:center;font-size:21px;--e:#9a1d0c;--w:2px}
+#failBar{position:absolute;left:53px;top:1003px;width:644px;height:32px;transform:translateY(-50%);background:url(img/ui/f_jindu2.png) center/100% 100% no-repeat}
+#failBar>.fill{position:absolute;left:2px;top:2px;height:28px;width:0;background:url(img/ui/f_jindu1.png) left/640px 28px no-repeat;transition:width .5s}
+#failBar>.ren{position:absolute;top:16px;width:0;height:0;transition:left .5s}
+#failBar>.ren img{position:absolute;left:-19px;top:-23px;width:50px}
+#failBar>.ren b{position:absolute;left:0;top:-58px;transform:translate(-50%,-50%);font-size:30px;--e:#6b3a0e;--w:3px}
+#failBar>.best{position:absolute;top:79px;width:0;height:0}
+#failBar>.best img{position:absolute;left:-21px;top:-30px;width:43px}
+#failBar>.best b{position:absolute;top:0;font-size:24px;--e:#3d3a52;--w:2px;transform:translateY(-50%)}
+#failMascot{width:230px;top:575px;animation:wob 2.4s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:translate(-50%,-50%) rotate(-4deg)}50%{transform:translate(-50%,-54%) rotate(4deg)}}
+.tip b{top:30px;font-size:27px;color:#3d6f9e;font-family:"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,sans-serif;font-weight:900}
+#cfx{position:absolute;left:0;top:0;width:750px;height:1624px;pointer-events:none}
+#propV{position:absolute;left:0;top:0;width:750px;height:1624px;pointer-events:none;display:none}
+#propV.show{display:block}
+#propV .hint{font-size:34px;--e:#141033;--w:4px}
+#propV .ib{pointer-events:auto}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;background:#1d1846}
 </style>
 </head>
@@ -113,22 +173,51 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
   <div id="toast" class="ui"><span></span></div>
   <div id="tut"><img src="img/GAME_dikuang_2.png" alt=""><div></div></div>
 
-  <div id="winM" class="mask">
-    <img class="banner" src="img/OTHERS_chenggong.png" alt="Thành công">
-    <div class="panel">
-      <div style="font-size:34px;margin:10px 0 4px" id="winTxt">Xoá sạch cát!</div>
-      <img class="btnimg" id="btnNext" src="img/OTHERS_button_xiayiguan.png" width="340" alt="Màn tiếp">
+  <div id="propV"><b class="cc vt hint" id="propHint"></b><div class="cc ib cancel" id="propCancel"><b class="vt">Huỷ</b></div></div>
+
+  <div id="winM" class="mask ov">
+    <canvas id="cfx" width="750" height="1624"></canvas>
+    <div class="cc" id="winImg" style="top:591px;width:522px;height:522px">
+      <img class="cc" id="winGlow" src="img/ui/guang.png" alt="" style="left:261px;top:244px">
+      <div class="cc" id="winPic" style="left:261px;top:248px"><canvas id="winPicCv"></canvas><i></i></div>
     </div>
+    <div class="cc pimg rb pop" style="top:310px"><img src="img/ui/rb_win.png" alt=""><b class="vt" style="--e:#a8241b">HOÀN THÀNH</b></div>
+    <div class="cc vt leftlv" id="winLeft" style="top:818px"></div>
+    <div id="win01">
+      <div class="cc pimg lbl" style="top:912px"><img src="img/ui/jiangli.png" alt=""><b class="vt">PHẦN THƯỞNG</b></div>
+      <div class="cc coinrow" style="top:1048px"><img src="img/ui/jinbi.png" alt=""><b class="vt" id="winCoin">X25</b></div>
+    </div>
+    <div id="win02">
+      <div class="cc pimg lbl" style="top:864px"><img src="img/ui/jiangli.png" alt=""><b class="vt">PHẦN THƯỞNG</b></div>
+      <div class="cc coinrow" style="top:938px"><img src="img/ui/jinbi.png" alt=""><b class="vt" id="winCoin2">X25</b></div>
+      <div class="cc pimg lbl" style="top:1020px"><img src="img/ui/liansheng.png" alt=""><b class="vt" id="winStreakT">THƯỞNG CHUỖI THẮNG</b></div>
+      <div class="cc" id="winBar" style="top:1116px"><div class="fill"></div><b class="vt" style="left:42px">x1</b><b class="vt" id="winX2" style="left:222px">x1.5</b><b class="vt" id="winX3" style="left:400px">x2</b><div id="winTag"><b class="vt" id="winRate">x2 thưởng</b></div></div>
+    </div>
+    <div class="cc ib" id="btnNext" style="top:1269px"><b class="vt">Màn tiếp</b></div>
+    <div class="cc ib blue" id="btnWinHome" style="top:1434px"><b class="vt">Về trang chủ</b></div>
+    <div id="coinBar"><img src="img/ui/jinbi.png" alt=""><b class="vt" id="coinN">0</b></div>
   </div>
 
-  <div id="failM" class="mask">
-    <img class="banner" src="img/OTHERS_shibai.png" alt="Thất bại">
-    <div class="panel">
-      <div style="font-size:32px;margin:10px 0">Khay đã kẹt, không còn chỗ đặt khối!</div>
-      <div style="font-size:26px;opacity:.8">Dùng vật phẩm để chơi tiếp, hoặc chơi lại màn này.</div>
-      <img class="btnimg" id="btnCont" src="img/GAME_button_jixuyouxi.png" width="320" alt="Chơi tiếp">
-      <img class="btnimg" id="btnRetry" src="img/GAME_button_chongxinkaishi.png" width="320" alt="Chơi lại">
-    </div>
+  <div id="failM" class="mask ov">
+    <div class="cc pimg rb pop" style="top:310px"><img src="img/ui/rb_fail.png" alt=""><b class="vt" style="--e:#33506e">THẤT BẠI</b></div>
+    <img class="cc" id="failMascot" src="img/ui/mascot.png" alt="">
+    <div class="cc pimg tip" id="failTip" style="top:769px"><img src="img/ui/tipbar.png" alt=""><b></b></div>
+    <div class="cc vt leftlv" id="failLeft" style="top:866px"></div>
+    <div id="failBar"><div class="fill"></div><div class="ren"><img src="img/ui/fangkuai.png" alt=""><b class="vt">0%</b></div><div class="best"><img src="img/ui/x.png" alt=""><b class="vt"></b></div></div>
+    <div class="cc ib" id="btnRetry" style="top:1268px"><b class="vt">Chơi lại</b></div>
+    <div class="cc hbtn" id="btnFailHome" style="left:81px;top:172px"></div>
+  </div>
+
+  <div id="reviveM" class="mask ov">
+    <div class="cc pimg card pop" style="top:755px"><img src="img/ui/respawn.png" alt=""><b class="vt ttl">HỒI SINH</b><p>Hồi sinh và xoá ngẫu nhiên <span id="revN">3</span> khối trên khay</p></div>
+    <div class="cc xbtn" id="reviveX" style="left:690px;top:429px"></div>
+    <div class="cc ib video" id="btnRevive" style="top:1022px"><b class="vt">Dùng</b></div>
+  </div>
+
+  <div id="unlockM" class="mask ov">
+    <div class="cc pimg card pop" style="top:753px"><img id="unlockI" src="img/ui/unlock_wenhao.png" alt=""><b class="vt ttl" id="unlockT"></b><p id="unlockP"></p></div>
+    <div class="cc xbtn" id="unlockX" style="left:690px;top:428px"></div>
+    <div class="cc ib" id="unlockOk" style="top:1021px"><b class="vt">Xác nhận</b></div>
   </div>
 
   <div id="setM" class="mask">
@@ -149,19 +238,11 @@ html,body{margin:0;height:100%;overscroll-behavior:none;background:#163b88;overf
     </div>
   </div>
 
-  <div id="mech" class="mask">
-    <div class="panel">
-      <h2 id="mechT"></h2>
-      <img class="icon" id="mechI" alt="">
-      <p id="mechP"></p>
-      <span class="gbtn" id="mechOk">Đã hiểu</span>
-    </div>
-  </div>
 </div>
 
 <script src="gl3d.js?v=5"></script>
 <script src="loc.js?v=3"></script>
-<script src="home.js?v=2"></script>
+<script src="home.js?v=6"></script>
 <script>
 'use strict';
 // ================= Hằng số lấy từ code gốc (Level01Const / Pieces / constants) =================
@@ -194,10 +275,10 @@ function decodeMap(p){const W=+p.width,H=+p.height,bits=+p.bitsPerIndex,pal=type
   return{W,H,data:out}}
 
 // ================= Tài nguyên =================
-const IMG={};const IMG_LIST=['fx_font','GAME_button_qingchu','GAME_button_qingchucitie','GAME_button_qingchudaluan','GAME_tv','GAME_shouzhi','OTHERS_bingdong','OTHERS_xiangzi','OTHERS_wenhao','OTHERS_shuangceng','OTHERS_on','OTHERS_off','GAME_lianji','lizi','OTHERS_guang','sand_atom',...['blue','coral','plum'].flatMap(t=>['scoop','shuffle','magnet'].flatMap(k=>['flow/'+t+'_'+k,'flow/'+t+'_'+k+'_down']))];
+const IMG={};const IMG_LIST=['fx_font','GAME_button_qingchu','GAME_button_qingchucitie','GAME_button_qingchudaluan','GAME_tv','GAME_shouzhi','OTHERS_bingdong','OTHERS_xiangzi','OTHERS_wenhao','OTHERS_shuangceng','OTHERS_on','OTHERS_off','GAME_lianji','lizi','OTHERS_guang','sand_atom','ui/yuan',...['blue','coral','plum'].flatMap(t=>['scoop','shuffle','magnet'].flatMap(k=>['flow/'+t+'_'+k,'flow/'+t+'_'+k+'_down']))];
 function loadImg(n){return new Promise(r=>{const im=new Image();im.onload=()=>{IMG[n]=im;r()};im.onerror=()=>r();im.src='img/'+n+'.png'})}
 let SHADES={},LEVELDATA={},MAXLV=500;
-const SND={};const SND_LIST=['bgm','shazi','fangzhi','bingkuai','button','videoitem','challengewin','hard','huode','challengeend',...Array.from({length:10},(_,i)=>'wangcheng'+(i+1))];
+const SND={};const SND_LIST=['bgm','shazi','fangzhi','bingkuai','button','videoitem','challengewin','hard','huode','challengeend','gameunlock','coin',...Array.from({length:10},(_,i)=>'wangcheng'+(i+1))];
 const settings=Object.assign({sfx:true,bgm:true},JSON.parse(localStorage.getItem('xoacat_set')||'{}'));
 if(location.hash.includes('nosound')){settings.sfx=false;settings.bgm=false} // khung bot của công cụ tạo màn
 function saveSet(){localStorage.setItem('xoacat_set',JSON.stringify(settings))}
@@ -278,14 +359,19 @@ async function loadLevel(n){
   // Flow: màu theo độ khó (thường xanh dương / khó đỏ san hô / siêu khó tím) cho nhãn màn, bánh răng, thanh đáy, booster
   G.tone=cfg.hard>=2?'plum':cfg.hard?'coral':'blue';
   ['lvl','btnSet'].forEach(id=>{$(id).classList.remove('coral','plum');if(G.tone!=='blue')$(id).classList.add(G.tone)});
-  {const hf=$('hardFlash');hf.classList.remove('go','plum');if(G.tone!=='blue'&&!window.__headless){hf.textContent=G.tone==='plum'?'MÀN SIÊU KHÓ!':'MÀN KHÓ!';
-    if(G.tone==='plum')hf.classList.add('plum');hf.style.top=(VH*.5-58)+'px';void hf.offsetWidth;hf.classList.add('go')}}
+  // bức tranh của màn (cho popup thắng): tô lưới cát ban đầu, hàng 0 ở đáy
+  {const vh=G.viewH,c=document.createElement('canvas');c.width=W;c.height=vh;const x=c.getContext('2d'),im=x.createImageData(W,vh);
+    for(let y=0;y<vh;y++)for(let xx=0;xx<W;xx++){const v=grid[xx*H+y];if(!v)continue;const rgb=shadeRGB(v),i=((vh-1-y)*W+xx)*4;im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=255}
+    x.putImageData(im,0,0);G.pic=c}
+  // playNandubiaosheng gốc: chữ độ khó chạy sau khi đóng popup giới thiệu lối chơi mới (checkAndShowGuid)
+  const hardFx=()=>{const hf=$('hardFlash');hf.classList.remove('go','plum');if(G.tone!=='blue'&&!window.__headless){hf.textContent=G.tone==='plum'?'MÀN SIÊU KHÓ!':'MÀN KHÓ!';
+    if(G.tone==='plum')hf.classList.add('plum');hf.style.top=(VH*.5-58)+'px';void hf.offsetWidth;hf.classList.add('go')}
+    if(cfg.hard)play('hard')};
   if(!CUS)localStorage.setItem('xoacat_level',n);
   hideMasks();
   $('tut').style.display=G.tutorial?'block':'none';
   $('tut').querySelector('div').textContent='Kéo khối từ hàng chờ vào khay. Khối sẽ hút cát cùng màu ở đáy bức tranh!';
-  if(cfg.hard)play('hard');
-  if(!window.__headless)showMechIntro();
+  if(!window.__headless&&!CUS)showUnlock(n,hardFx);else hardFx();
   if(location.hash.includes('debug')||CUS)window.__xs=G;
 }
 
@@ -572,6 +658,7 @@ function useMagnetOn(b){ // 磁铁: chọn một khối trên khay, hút đầy 
 // 洗牌 (planShuffle gốc): khối băng/thùng giữ nguyên chỗ; chọn 2 khối "dùng được" (đặt vừa khay và màu của nó còn cát
 // ở 20 hàng đáy) đưa lên đầu 2 làn ngẫu nhiên; các khối còn lại xáo vào các chỗ trống còn lại.
 function shuffleEligible(p){return !(p.ice>0)&&anyFit(p)&&hasFam(famOf(p.color),SAND_TAKE_ROWS)}
+function canShuffle(){const heads=G.cols.filter(c=>c.length&&!isClearImmune(c[0])).length;let el=0;G.cols.forEach(c=>c.forEach(p=>{if(!isClearImmune(p)&&shuffleEligible(p))el++}));return heads>=2&&el>=2}
 function useShuffle(){
   const cols=G.cols,free=[],elig=[],heads=[];
   cols.forEach((c,ci)=>{if(c.length&&!isClearImmune(c[0]))heads.push(ci);c.forEach(p=>{if(!isClearImmune(p)){if(shuffleEligible(p))elig.push(free.length);free.push(p)}})});
@@ -791,14 +878,41 @@ function renderSandImage(){
   G.imgCanvas.getContext('2d').putImageData(img,0,0);
 }
 function drawItems(){
-  for(const it of L.items){const k={clear:'scoop',shuffle:'shuffle',magnet:'magnet'}[it.k],t=G.tone||'blue',dn=it.press>0;
+  if(propsShown())for(const it of L.items){const k={clear:'scoop',shuffle:'shuffle',magnet:'magnet'}[it.k],t=G.tone||'blue',dn=it.press>0;
     const img=IMG['flow/'+t+'_'+k+(dn?'_down':'')]||IMG['flow/'+t+'_'+k];
-    let s=1;if(G.mode===it.k)s=1.08+0.04*Math.sin(G.t*8);if(dn)s*=0.935;
+    let s=1;if(dn)s*=0.935;
     const w=124*s;if(img)ctx.drawImage(img,it.x-w/2,L.itemsY-w/2,w,w);
-    if(G.mode===it.k){ctx.strokeStyle='#ffe25a';ctx.lineWidth=5;ctx.beginPath();ctx.arc(it.x-3*s,L.itemsY-3*s,w*.42,0,7);ctx.stroke()}
+    // setVideoBtnIcon gốc: còn vật phẩm → huy hiệu tròn (角标) ghi số; hết → biểu tượng quảng cáo (tv). Đặt ở góc dưới phải nút (chỗ dấu + của ảnh Flow)
+    const n=ITEMS[it.k]|0,q=s;
+    if(n>0){const im=IMG['ui/yuan'],bx=it.x+37*q,by=L.itemsY+31*q,bw=46*q;if(im)ctx.drawImage(im,bx-bw/2,by-bw/2,bw,bw);
+      const txt=n>99?'99+':String(n);ctx.save();ctx.font=`900 ${Math.round((txt.length>1?25:30)*q)}px jcyt,"SF Pro Rounded","Arial Rounded MT Bold",sans-serif`;
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=5*q;ctx.strokeStyle='#0b3d07';ctx.strokeText(txt,bx,by+1*q);ctx.fillStyle='#fff';ctx.fillText(txt,bx,by+1*q);ctx.restore()}
+    else{const im=IMG.GAME_tv;if(im){const tw=52*q,th=39*q;ctx.drawImage(im,it.x+38*q-tw/2,L.itemsY+33*q-th/2,tw,th)}}
   }
+  if(G.mode)drawPropDim(G.mode);
   if(G.mode==='clear')for(let l=0;l<G.cols.length;l++)G.cols[l].slice(0,5).forEach((p,i)=>{if(isClearImmune(p))return;const c=proj(laneModel(l,i),0,0,.5);const r=queueScale(p)/0.45*70;ctx.save();ctx.globalAlpha=.5+.4*Math.sin(G.t*8);ctx.strokeStyle='#ffe25a';ctx.lineWidth=4;rr(c.x-r,c.y-r*.85,2*r,1.7*r,16);ctx.stroke();ctx.restore()})
+  if(G.mode==='magnet'){ctx.save();ctx.lineJoin='round';ctx.lineCap='round';const a=.6+.4*Math.sin(G.t*7);
+    for(const b of G.blocks){if(b.state!=='active'||b.waitLand>0)continue;
+      ctx.globalAlpha=a;ctx.strokeStyle='rgba(60,30,0,.55)';ctx.lineWidth=12;blockOutline(b);
+      ctx.strokeStyle='#ffe25a';ctx.shadowColor='#fff3a0';ctx.shadowBlur=14;ctx.lineWidth=6;blockOutline(b);ctx.shadowBlur=0}
+    ctx.restore()}
 }
+// viền ngoài một khối trên khay (các cạnh ô không giáp ô cùng khối), chiếu ở mặt trên khối
+function blockOutline(b){const g=trayGeom(),h=PW/2,z=SLOT_FLOOR+.62,own=new Set(b.cells.map(([x,y])=>x+','+y));
+  ctx.beginPath();
+  for(const [c,r] of b.cells){const cx=g.left+c*PW,cy=g.bottom+r*PW;
+    for(const [dx,dy,ax,ay,bx,by] of [[0,1,-h,h,h,h],[0,-1,-h,-h,h,-h],[1,0,h,-h,h,h],[-1,0,-h,-h,-h,h]]){
+      if(own.has((c+dx)+','+(r+dy)))continue;const P=proj(TRAY_M,cx+ax,cy+ay,z),Q=proj(TRAY_M,cx+bx,cy+by,z);ctx.moveTo(P.x,P.y);ctx.lineTo(Q.x,Q.y)}}
+  ctx.stroke()}
+// propClear / propCitie: phủ tối mọi thứ trừ vùng cần chọn (hàng chờ / khay)
+function drawPropDim(k){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=P=>{x0=Math.min(x0,P.x);x1=Math.max(x1,P.x);y0=Math.min(y0,P.y);y1=Math.max(y1,P.y)};let m;
+  if(k==='clear'){for(let l=0;l<3;l++)for(let i=0;i<5;i++)add(proj(laneModel(l,i),0,0,.5));m=[70,95,70,40]}
+  else{const g=trayGeom();for(const [c,r] of [[-.6,-.6],[g.cols-.4,-.6],[-.6,g.rows-.4],[g.cols-.4,g.rows-.4]])add(proj(TRAY_M,g.left+c*PW,g.bottom+r*PW,0));m=[26,30,26,26]}
+  const x=Math.max(4,x0-m[0]),y=y0-m[1],w=Math.min(VW-8,x1-x0+m[0]+m[2]),h=y1-y0+m[1]+m[3],R=28;
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.6)';ctx.beginPath();ctx.rect(0,0,VW,VH);   // lỗ bo góc (không gọi rr vì rr tự beginPath)
+  ctx.moveTo(x+R,y);ctx.arcTo(x+w,y,x+w,y+h,R);ctx.arcTo(x+w,y+h,x,y+h,R);ctx.arcTo(x,y+h,x,y,R);ctx.arcTo(x,y,x+w,y,R);ctx.closePath();
+  ctx.fill('evenodd');ctx.restore()}
 function drawParticles(){
   for(const q of G.particles){const a=q.age;if(a<0)continue;const t=a/q.life;
     const x=q.x+q.vx*a,y=q.y-(q.vy*a+.5*q.g*a*a);const sz=q.s0+(q.s1-q.s0)*t;if(sz<.5)continue;
@@ -874,30 +988,123 @@ function checkEnd(dt){
   const canAny=heads.some(p=>p.ice<=0&&anyFit(p));
   if(canAny){G.stuckT=0;return}
   G.stuckT+=dt;
-  if(G.stuckT>1.2){G.state='fail';play('challengeend');$('failM').classList.add('show')}
+  if(G.stuckT>1.2)showRevive();
 }
 // màn kế tiếp có thật trong levelData (bỏ qua số màn bị thiếu), hết danh sách thì quay về màn 1
 function nextLevel(n){for(let m=n+1;m<=MAXLV;m++)if(LEVELDATA[20000+m])return m;return 1}
 const homeOn=()=>!!window.HOME&&window.top===window&&!window.__customLevel&&!window.__headless;
-function showWin(){if(!window.__customLevel&&G.n)localStorage.setItem('xoacat_level',nextLevel(G.n)); // lưu tiến độ: thắng thì mở màn kế
-  play('challengewin');$('winTxt').textContent='Màn '+G.n+' hoàn thành!';$('winM').classList.add('show')}
-function hideMasks(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('show'))}
+// ================= Cấu hình gốc (OtherConfig id 1) + dữ liệu người chơi =================
+const OCFG={respawnNum:3,winStart:3,winNum:[1,1,1.5,1.5,2,2],propDisplay:3,videoProp:1};
+// MechanicGuidSystem: màn modeUnlock1..4 mở lối chơi mới (thứ tự ảnh trong PremiereUnlockForm: dấu hỏi, hai lớp, thùng, băng)
+const UNLOCK=[{lv:3,k:'wenhao',t:'DẤU HỎI',p:'Khối dấu hỏi chỉ hiện màu khi lên hàng đầu tiên'},
+  {lv:7,k:'shuangceng',t:'HAI LỚP',p:'Khối hai lớp sẽ hút cát màu lõi bên trong trước'},
+  {lv:16,k:'xiangzi',t:'THÙNG GỖ',p:'Kéo thùng vào khay, đặt đủ số khối được chỉ định thì thùng mới mở'},
+  {lv:11,k:'bingdong',t:'ĐÓNG BĂNG',p:'Cần đặt đủ số khối được chỉ định thì băng mới tan'}];
+const store={get(k,d){try{const v=localStorage.getItem('xoacat_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){localStorage.setItem('xoacat_'+k,JSON.stringify(v))}};
+const ITEMS=Object.assign({clear:0,shuffle:0,magnet:0},store.get('items',{}));   // getSkillNum: mặc định 0
+const saveItems=()=>store.set('items',ITEMS);
+const progressLv=()=>parseInt(localStorage.getItem('xoacat_level'))||1;          // memoryConfig.getLevel()
+const nextUnlock=u=>UNLOCK.filter(o=>u<o.lv).sort((a,b)=>a.lv-b.lv)[0]||null;
+// GameOverLeftLevel: "còn N màn nữa mở lối chơi [icon]", ẩn khi đã mở hết
+function fillLeft(el,u){const o=window.__customLevel?null:nextUnlock(u);el.style.display=o?'flex':'none';
+  if(o)el.innerHTML=`Còn <i>${o.lv-u}</i> màn nữa mở lối chơi <img src="img/ui/jz_${o.k}.png" alt="">`}
+// vừa chữ trong khung: thu cỡ chữ nếu tràn
+function fitText(el,maxW){el.style.fontSize='';const fs=parseFloat(getComputedStyle(el).fontSize);const w=el.scrollWidth;if(w>maxW)el.style.fontSize=(fs*maxW/w)+'px'}
 
-// ================= Giới thiệu cơ chế =================
-const MECH={
-  question:{t:'Khối dấu hỏi',i:'OTHERS_wenhao',p:'Khối dấu hỏi chỉ lộ màu khi lên đầu hàng chờ.'},
-  ice:{t:'Khối băng',i:'OTHERS_bingdong',p:'Khối bị đóng băng không kéo được. Mỗi lần bạn đặt một khối khác, băng giảm 1. Về 0 thì tan.'},
-  box:{t:'Thùng gỗ',i:'OTHERS_xiangzi',p:'Thùng chiếm cả khung chữ nhật trên khay. Mỗi lần đặt khối khác, số trên thùng giảm 1. Về 0 thì thùng mở ra và bắt đầu hút cát.'},
-  double:{t:'Khối hai lớp',i:'OTHERS_shuangceng',p:'Khối hai lớp hút cát màu lõi trong trước, xong rồi mới hút màu vỏ ngoài.'},
-};
-function showMechIntro(){
-  const seen=JSON.parse(localStorage.getItem('xoacat_mech')||'{}');
-  const kinds=new Set();G.cols.forEach(c=>c.forEach(p=>{if(p.question)kinds.add('question');if(p.ice)kinds.add('ice');if(p.box)kinds.add('box');if(p.double)kinds.add('double')}));
-  const k=[...kinds].find(k=>!seen[k]);if(!k)return false;
-  seen[k]=1;localStorage.setItem('xoacat_mech',JSON.stringify(seen));
-  $('mechT').textContent=MECH[k].t;$('mechI').src=LOC.url(MECH[k].i);$('mechP').textContent=MECH[k].p;$('mech').classList.add('show');return true;
-}
+// ================= PremiereUnlockForm: giới thiệu lối chơi mới (mỗi loại một lần) =================
+let unlockCb=null;
+function showUnlock(n,cb){
+  const o=UNLOCK.find(o=>o.lv===n),seen=store.get('mechGuid',[]);
+  if(!o||seen.includes(o.k)){cb&&cb();return false}
+  seen.push(o.k);store.set('mechGuid',seen);
+  $('unlockI').src='img/ui/unlock_'+o.k+'.png';$('unlockT').textContent=o.t;$('unlockP').textContent=o.p;
+  unlockCb=cb;$('unlockM').classList.add('show');play('gameunlock');return true}
+function closeUnlock(){play('button');$('unlockM').classList.remove('show');const c=unlockCb;unlockCb=null;c&&c()}
 
+// ================= RespawnForm (respawnType 2): hồi sinh, xoá ngẫu nhiên tối đa respawnNum khối trên khay =================
+function reviveCandidates(){const placed=G.blocks.filter(b=>b.state==='active'&&!(b.waitLand>0));const free=placed.filter(b=>!(b.box>0));return free.length?free:placed}
+function showRevive(){
+  G.state='fail';G.mode=null;hidePropView();
+  const n=Math.min(OCFG.respawnNum,reviveCandidates().length);
+  if(n<=0){showFail();return}
+  $('revN').textContent=n;$('reviveX').style.display=G.n===1?'none':'block';   // màn 1 không có nút X
+  $('reviveM').classList.add('show')}
+function doRevive(){
+  const c=reviveCandidates();shuffle(c,Math.random);c.slice(0,OCFG.respawnNum).forEach(b=>useMagnetOn(b));
+  G.state='play';G.stuckT=0;G.lastProgress=G.t}
+
+// ================= GameOverForm: thắng =================
+function showWin(){
+  const cus=!!window.__customLevel;
+  if(!cus&&G.n)localStorage.setItem('xoacat_level',nextLevel(G.n)); // lưu tiến độ: thắng thì mở màn kế
+  const streak=cus?0:store.get('winStreak',0)+1;if(!cus)store.set('winStreak',streak);
+  play('challengewin');
+  // ảnh tranh trong khung, vệt sáng quét qua sau 1.5 s
+  const src=G.pic,pc=$('winPicCv'),box=379;let w=box,h=box;
+  if(src){const a=src.width/src.height;if(a>1)h=Math.round(box/a);else w=Math.round(box*a);pc.width=src.width;pc.height=src.height;pc.getContext('2d').drawImage(src,0,0)}
+  const wp=$('winPic');wp.style.width=(w+34)+'px';wp.style.height=(h+34)+'px';
+  const sw=wp.querySelector('i');sw.classList.remove('go');clearTimeout(showWin.t);showWin.t=setTimeout(()=>sw.classList.add('go'),1500);
+  // phần thưởng: goldReward; từ winStart trận thắng liên tiếp nhân theo winNum
+  let gold=(G.cfg&&G.cfg.goldReward)|0;const ws=streak>=OCFG.winStart,k=OCFG.winNum;
+  $('win01').style.display=gold>0&&!ws?'block':'none';$('win02').style.display=gold>0&&ws?'block':'none';
+  if(ws){gold=Math.round(gold*k[Math.min(streak,k.length)-1]);$('winCoin2').textContent='X'+gold;
+    const F=[...new Set(k)].sort((a,b)=>b-a),X=v=>89*k.indexOf(v)-268+44+268;
+    $('winX2').textContent='x'+F[1];$('winX2').style.left=X(F[1])+'px';$('winX3').textContent='x'+F[0];$('winX3').style.left=X(F[0])+'px';
+    $('winRate').textContent='Thưởng x'+F[0];
+    const bar=$('winBar').querySelector('.fill');bar.style.transition='none';bar.style.width='0';void bar.offsetWidth;bar.style.transition='';
+    bar.style.width=(528*[0,1/6,2/6,.5,4/6,5/6,1][Math.min(streak,k.length)])+'px'}
+  else $('winCoin').textContent='X'+gold;
+  fillLeft($('winLeft'),progressLv());$('winLeft').style.top=(ws&&gold>0?800:818)+'px';
+  const coins=store.get('coin',0);$('coinN').textContent=coins;$('coinBar').style.display=gold>0?'flex':'none';
+  if(gold>0&&!cus){store.set('coin',coins+gold);setTimeout(()=>flyCoins(ws?'winCoin2':'winCoin',gold,coins),1000)}
+  $('winM').classList.add('show');confetti()}
+// coinAnim gốc: tối đa 20 đồng (gold/5) bay từ icon phần thưởng lên thanh xu
+function flyCoins(fromId,gold,base){
+  const m=$('winM');if(!m.classList.contains('show'))return;
+  const from=$(fromId).previousElementSibling,to=$('coinBar').firstElementChild,mr=m.getBoundingClientRect(),k=750/mr.width;
+  const c=el=>{const r=el.getBoundingClientRect();return[(r.left+r.width/2-mr.left)*k,(r.top+r.height/2-mr.top)*k]};
+  const [x0,y0]=c(from),[x1,y1]=c(to),n=Math.max(1,Math.min(20,Math.floor(gold/5)));let got=0;
+  for(let i=0;i<n;i++){const e=document.createElement('img');e.src='img/ui/jinbi.png';e.style.cssText=`position:absolute;width:60px;left:${x0-30}px;top:${y0-30}px;pointer-events:none;z-index:3`;m.appendChild(e);
+    const a=Math.random()*6.28,r=150*Math.random()+20,mx=x0+Math.cos(a)*r,my=y0+Math.sin(a)*r*.7;
+    e.animate([{transform:'translate(0,0) scale(.6)'},{transform:`translate(${mx-x0}px,${my-y0}px) scale(1)`,offset:.35},{transform:`translate(${x1-x0}px,${y1-y0}px) scale(.8)`}],{duration:900+i*45,easing:'ease-in-out',fill:'forwards'})
+      .onfinish=()=>{e.remove();got++;play('coin',.5,40);$('coinN').textContent=base+Math.round(gold*got/n)}}}
+// dải ruy băng hai bên (spine caidai): pháo giấy bắn chéo từ hai mép
+function confetti(){
+  const cv2=$('cfx'),x=cv2.getContext('2d'),P=[],cols=['#ff5a5a','#ffd23f','#3ec1ff','#7be060','#ff8ad8','#a974ff','#ffffff'];
+  for(let i=0;i<150;i++){const L=i%2===0;P.push({x:L?-10:760,y:520+Math.random()*420,vx:(L?1:-1)*(260+Math.random()*420),vy:-(500+Math.random()*700),
+    w:10+Math.random()*12,h:6+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*14,c:cols[i%cols.length],d:Math.random()*.5})}
+  let last=performance.now(),t=0;cancelAnimationFrame(confetti.raf);
+  const step=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;x.clearRect(0,0,750,1624);let alive=0;
+    for(const p of P){if(t<p.d)continue;p.vy+=900*dt;p.vx*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;if(p.y>1700)continue;alive++;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.r*1.7));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+    if(alive&&$('winM').classList.contains('show'))confetti.raf=requestAnimationFrame(step);else x.clearRect(0,0,750,1624)};
+  confetti.raf=requestAnimationFrame(step)}
+
+// ================= GameOverForm: thua =================
+const FAIL_TIPS=['Chỉ là chút sự cố, bạn chơi dễ thương lắm!','Đừng lo, ván sau may mắn ngập tràn!','Ối, lỡ tay rồi! Nạp lại năng lượng, chiến tiếp!','Thua chút xíu có sao, chơi lại là vô địch!','Thêm ván nữa, lần này chắc chắn thắng!'];
+function showFail(){
+  G.state='fail';G.mode=null;hidePropView();store.set('winStreak',0);play('challengeend');
+  const p=G.total?Math.min(1,G.removed/G.total):0,all=store.get('best',{}),key=window.__customLevel?0:G.n;
+  const best=Math.max(all[key]||0,p);if(key){all[key]=best;store.set('best',all)}               // recordLevelBestProgress
+  const tip=$('failTip').querySelector('b');tip.textContent=FAIL_TIPS[(Math.random()*FAIL_TIPS.length)|0];
+  fillLeft($('failLeft'),progressLv());
+  const fb=$('failBar'),fill=fb.querySelector('.fill'),ren=fb.querySelector('.ren'),bm=fb.querySelector('.best');
+  [fill,ren].forEach(e=>{e.style.transition='none'});fill.style.width='0';ren.style.left='0';void fb.offsetWidth;[fill,ren].forEach(e=>{e.style.transition=''});
+  fill.style.width=(640*p)+'px';ren.style.left=(3+653*p)+'px';ren.querySelector('b').textContent=(100*p).toFixed(1)+'%';
+  bm.style.left=(3+653*best)+'px';const bl=bm.querySelector('b'),R=best>.5;
+  bl.innerHTML=`Tốt nhất<br>${(100*best).toFixed(1)}%`;bl.style.textAlign=R?'right':'left';bl.style.lineHeight='1.25';
+  bl.style.left=R?'auto':'24px';bl.style.right=R?'24px':'auto';
+  $('failM').classList.add('show');requestAnimationFrame(()=>fitText(tip,540))}
+function hideMasks(){document.querySelectorAll('.mask').forEach(m=>m.classList.remove('show'));hidePropView()}
+
+// ================= Vật phẩm: số lượng / nút quảng cáo, màn chọn khối (propClear / propCitie) =================
+const propsShown=()=>!G||!!window.__customLevel||(G.n||1)>=OCFG.propDisplay;   // initVideoButton: ẩn trước màn propDisplay
+function useItem(k){ITEMS[k]=Math.max(0,(ITEMS[k]|0)-1);saveItems()}           // consumeProp
+function showPropView(k){const h=$('propHint'),c=$('propCancel');$('propV').classList.add('show');
+  if(k==='clear'){h.textContent='Chọn một khối bất kỳ để xoá';h.style.top='1135px';c.style.top='1553px'}
+  else{h.textContent='Chọn một khối bất kỳ trên khay';h.style.top='1224px';c.style.top='1332px'}}
+function hidePropView(){$('propV').classList.remove('show')}
+function endMode(){if(G)G.mode=null;hidePropView();hideToast()}
 // ================= Điều khiển =================
 function toLogical(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*VH}}
 let toastTimer=0;
@@ -906,15 +1113,18 @@ function hideToast(){$('toast').style.opacity=0}
 cv.addEventListener('pointerdown',e=>{
   unlockAudio();if(!G||G.state!=='play')return;const p=toLogical(e);
   // nút vật phẩm
-  for(const it of L.items){if(Math.abs(p.x-it.x)<56&&Math.abs(p.y-L.itemsY)<58){it.press=.12;play('button');
-    if(it.k==='shuffle'){G.mode=null;hideToast();useShuffle();return}
+  // onSkillClick gốc: còn vật phẩm thì dùng; hết thì nút quảng cáo (xem video nhận videoProp rồi dùng ngay).
+  // Bản web chưa có quảng cáo nên bấm nút quảng cáo là nhận luôn. Đang chọn khối thì thanh vật phẩm bị che (BlockInputEvents).
+  if(!G.mode&&propsShown())for(const it of L.items){if(Math.abs(p.x-it.x)<56&&Math.abs(p.y-L.itemsY)<58){it.press=.12;play('button');
     if(it.k==='clear'&&!G.cols.some(c=>c.some(p=>!isClearImmune(p)))){toast('Không có khối nào để xoá');return}
     if(it.k==='magnet'&&!G.blocks.some(b=>b.state==='active')){toast('Trên khay chưa có khối nào');return}
-    if(G.mode===it.k){G.mode=null;hideToast();return}
-    G.mode=it.k;toast(it.k==='clear'?'Chọn một khối trong hàng chờ để hút thẳng':'Chọn một khối trên khay để hút đầy ngay',0);return}}
-  if(G.mode==='clear'){const q=queuePickAt(p.x,p.y);if(q&&useClearOn(q.l,q.i)){G.mode=null;hideToast()}else if(q)toast('Khối băng/thùng không xoá được');return}
+    if(it.k==='shuffle'&&!canShuffle()){toast('Xáo lúc này không có tác dụng');return}
+    if((ITEMS[it.k]|0)<=0){ITEMS[it.k]=(ITEMS[it.k]|0)+OCFG.videoProp;saveItems()}
+    if(it.k==='shuffle'){if(useShuffle())useItem('shuffle');return}
+    G.mode=it.k;hideToast();showPropView(it.k);return}}
+  if(G.mode==='clear'){const q=queuePickAt(p.x,p.y);if(q&&useClearOn(q.l,q.i)){useItem('clear');endMode()}else if(q)toast('Khối băng/thùng không xoá được');return}
   if(G.mode==='magnet'){const cell=trayCellAt(p.x,p.y);const b=cell&&G.occ[cell.r]&&G.occ[cell.r][cell.c];
-    if(b&&b.state==='active'&&!(b.waitLand>0)){useMagnetOn(b);G.mode=null;hideToast()}return}
+    if(b&&b.state==='active'&&!(b.waitLand>0)){useMagnetOn(b);useItem('magnet');endMode()}return}
   // làn hàng chờ: chạm gần khối đầu làn
   for(let i=0;i<G.cols.length;i++){const h=laneHeadCenter(i);if(Math.abs(p.x-h.x)<100&&p.y>h.y-110&&p.y<L.itemsY-60){
     const head=G.cols[i][0];if(!head)return;
@@ -955,12 +1165,17 @@ addEventListener('keydown',e=>{if(!$('pickM').classList.contains('show')||e.altK
   const v=({Escape:'X',Enter:'ok',Backspace:'del',Delete:'del'})[e.key]||e.key;
   if(v==='X'){$('pickM').classList.remove('show');e.preventDefault()}else if(['ok','del'].includes(v)||/^\d$/.test(v)){e.preventDefault();pickKey(v)}});
 $('btnReplay').onclick=()=>{play('button');loadLevel(G.n)};
-$('btnNext').onclick=()=>{play('button');const nx=G.n?nextLevel(G.n):1;if(homeOn())HOME.back(nx);else loadLevel(nx)};
+$('btnNext').onclick=()=>{play('button');loadLevel(G.n?nextLevel(G.n):1)};   // BtnNext gốc: vào thẳng màn kế
+$('btnWinHome').onclick=()=>{play('button');const nx=G.n?nextLevel(G.n):1;if(homeOn())HOME.back(nx);else loadLevel(nx)};
+$('btnFailHome').onclick=()=>{play('button');if(homeOn())HOME.back(G.n||1);else loadLevel(G.n)};
+if(window.top!==window||!window.HOME){$('btnWinHome').style.display='none';$('btnFailHome').style.display='none'}
+$('btnRevive').onclick=()=>{play('button');$('reviveM').classList.remove('show');doRevive()};
+$('reviveX').onclick=()=>{play('button');$('reviveM').classList.remove('show');showFail()};
+$('unlockOk').onclick=closeUnlock;$('unlockX').onclick=closeUnlock;
+$('propCancel').onclick=()=>{play('button');endMode()};
 if(window.top!==window||!window.HOME)$('btnHome').style.display='none'; // khung công cụ tạo màn: không có Home
 $('btnHome').onclick=()=>{play('button');$('setM').classList.remove('show');if(homeOn())HOME.back(G?(G.n||1):1)};
 $('btnRetry').onclick=()=>{play('button');loadLevel(G.n)};
-$('btnCont').onclick=()=>{play('button');$('failM').classList.remove('show');G.state='play';G.stuckT=-3;toast('Dùng vật phẩm bên dưới để gỡ kẹt',2200)};
-$('mechOk').onclick=()=>{play('button');$('mech').classList.remove('show');setTimeout(showMechIntro,150)};
 addEventListener('resize',layout);
 
 // ================= Khởi động =================
